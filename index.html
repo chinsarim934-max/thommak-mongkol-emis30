@@ -20691,5 +20691,283 @@
     setTimeout(() => document.getElementById("qs-search-input")?.focus(), 100);
   };
 </script>
+  <!-- ផ្ទាំងនាំចេញទិន្នន័យទាំងអស់ជា Excel / CSV (Auto-Sync ពី Link 2) -->
+<div id="emis45-export-data-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border-2 border-emerald-700 overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-emerald-800 to-teal-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        📥 នាំចេញទិន្នន័យទាំងអស់ជា Excel / CSV
+      </h3>
+      <button onclick="document.getElementById('emis45-export-data-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+        ✕ បិទ
+      </button>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-4 space-y-4">
+      <!-- ជ្រើសរើសថ្នាក់ -->
+      <div>
+        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+          ជ្រើសរើសទិន្នន័យថ្នាក់ដែលត្រូវនាំចេញ៖
+        </label>
+        <select id="exp-class-select" onchange="updateExportPreviewCount()" class="w-full px-3 py-2 text-sm font-bold rounded-xl border-2 border-emerald-400 bg-white text-slate-900">
+          <option value="all">ទាំងអស់គ្រប់ ៨ ថ្នាក់ (k_mid ដល់ g6)</option>
+          <option value="k_mid">មត្តេយ្យមធ្យម</option>
+          <option value="k_high">មត្តេយ្យខ្ពស់</option>
+          <option value="g1">ថ្នាក់ទី១</option>
+          <option value="g2">ថ្នាក់ទី២</option>
+          <option value="g3">ថ្នាក់ទី៣</option>
+          <option value="g4">ថ្នាក់ទី៤</option>
+          <option value="g5">ថ្នាក់ទី៥</option>
+          <option value="g6">ថ្នាក់ទី៦</option>
+        </select>
+      </div>
+
+      <!-- កាតសង្ខេបចំនួនទិន្នន័យ -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5">
+          <p class="text-xs font-bold text-slate-600">សិស្សសរុប</p>
+          <p id="exp-count-total" class="text-xl font-extrabold text-emerald-800">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2.5">
+          <p class="text-xs font-bold text-slate-600">សិស្សស្រី</p>
+          <p id="exp-count-female" class="text-xl font-extrabold text-rose-600">0</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-300 rounded-xl p-2.5">
+          <p class="text-xs font-bold text-slate-600">សិស្សប្រុស</p>
+          <p id="exp-count-male" class="text-xl font-extrabold text-blue-800">0</p>
+        </div>
+      </div>
+
+      <!-- ប៊ូតុងទាញយក -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <button onclick="exportAllStudentsToExcel()" class="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2">
+          📊 ទាញយកជា Excel (.xls)
+        </button>
+        <button onclick="exportAllStudentsToCSV()" class="w-full py-3 px-4 bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2">
+          📄 ទាញយកជា CSV (.csv)
+        </button>
+      </div>
+
+      <p id="exp-status-msg" class="text-center text-xs font-bold text-emerald-700 min-h-[18px]"></p>
+      <p class="text-[11px] text-slate-500 text-center">
+        * ឯកសារ CSV និង Excel បានបញ្ចូល UTF-8 ដើម្បីកុំឱ្យខូចពុម្ពអក្សរខ្មែរពេលបើកក្នុង Microsoft Excel។
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ប៊ូតុងអណ្តែត (Floating Button) នៅពីលើប៊ូតុងស្វែងរកសិស្ស -->
+<button onclick="openExportDataModal()" title="នាំចេញទិន្នន័យទាំងអស់ជា Excel / CSV" class="fixed bottom-[108px] right-5 z-40 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-xs sm:text-sm rounded-full shadow-xl border-2 border-white flex items-center gap-1.5">
+  📥 Excel / CSV
+</button>
+
+<script>
+  const EXP_CLASS_ORDER = ["k_mid", "k_high", "g1", "g2", "g3", "g4", "g5", "g6"];
+  const EXP_CLASS_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+
+  function collectExportRows() {
+    const classFilter = document.getElementById("exp-class-select")?.value || "all";
+    const synced = window.emis45SyncedClasses || {};
+    const rows = [];
+
+    EXP_CLASS_ORDER.forEach((clsId) => {
+      if (classFilter !== "all" && classFilter !== clsId) return;
+      const clsData = synced[clsId] || {};
+      const teacher = clsData.settings?.teacher || clsData.settings?.teacherName || clsData.teacherName || "";
+      const students = Array.isArray(clsData.students) ? clsData.students : [];
+
+      students.forEach((s) => {
+        if (!s) return;
+        const avgMonthly = s.monthlyAvg ?? s.average ?? s.avg ?? "";
+        const avgSem1 = s.sem1Avg ?? s.semester1Avg ?? s.scores?.sem1?.avg ?? "";
+        const avgSem2 = s.sem2Avg ?? s.semester2Avg ?? s.scores?.sem2?.avg ?? "";
+        const avgAnnual = s.annualAvg ?? s.yearlyAvg ?? s.finalAvg ?? s.yearAvg ?? "";
+
+        rows.push({
+          no: rows.length + 1,
+          name: (s.name || s.fullName || "").toString().trim(),
+          gender: (s.gender || "").toString().trim(),
+          dob: (s.dob || s.birthDate || "").toString().trim(),
+          className: EXP_CLASS_LABELS[clsId] || clsId,
+          teacher: teacher.toString().trim(),
+          village: (s.village || s.address || "").toString().trim(),
+          phone: (s.phone || s.parentPhone || "").toString().trim(),
+          isDisabled: s.isDisabled ? "បាទ/ចាស" : "ទេ",
+          isPoor: s.isPoor ? "បាទ/ចាស" : "ទេ",
+          avgMonthly: avgMonthly !== null && avgMonthly !== undefined ? String(avgMonthly) : "",
+          avgSem1: avgSem1 !== null && avgSem1 !== undefined ? String(avgSem1) : "",
+          avgSem2: avgSem2 !== null && avgSem2 !== undefined ? String(avgSem2) : "",
+          avgAnnual: avgAnnual !== null && avgAnnual !== undefined ? String(avgAnnual) : ""
+        });
+      });
+    });
+
+    return rows;
+  }
+
+  window.updateExportPreviewCount = function () {
+    const rows = collectExportRows();
+    const female = rows.filter(r => r.gender === "ស្រី").length;
+    const male = rows.filter(r => r.gender === "ប្រុស").length;
+
+    const totalEl = document.getElementById("exp-count-total");
+    const fEl = document.getElementById("exp-count-female");
+    const mEl = document.getElementById("exp-count-male");
+    if (totalEl) totalEl.textContent = rows.length;
+    if (fEl) fEl.textContent = female;
+    if (mEl) mEl.textContent = male;
+  };
+
+  window.openExportDataModal = function () {
+    const modal = document.getElementById("emis45-export-data-modal");
+    if (!modal) return;
+    const statusEl = document.getElementById("exp-status-msg");
+    if (statusEl) statusEl.textContent = "";
+    window.updateExportPreviewCount();
+    modal.classList.remove("hidden");
+  };
+
+  window.exportAllStudentsToCSV = function () {
+    const rows = collectExportRows();
+    const statusEl = document.getElementById("exp-status-msg");
+    if (rows.length === 0) {
+      if (statusEl) statusEl.textContent = "⚠️ មិនទាន់មានទិន្នន័យសិស្សសម្រាប់ទាញយកទេ។";
+      return;
+    }
+
+    const headers = [
+      "ល.រ",
+      "គោត្តនាម និងនាម",
+      "ភេទ",
+      "ថ្ងៃខែឆ្នាំកំណើត",
+      "ថ្នាក់ទី",
+      "គ្រូបន្ទុកថ្នាក់",
+      "ភូមិ/អាសយដ្ឋាន",
+      "លេខទូរស័ព្ទអាណាព្យាបាល",
+      "សិស្សពិការ",
+      "សិស្សក្រីក្រ",
+      "មធ្យមភាគប្រចាំខែ",
+      "មធ្យមភាគឆមាសទី១",
+      "មធ្យមភាគឆមាសទី២",
+      "មធ្យមភាគប្រចាំឆ្នាំ"
+    ];
+
+    const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const csvLines = [
+      headers.map(escapeCsv).join(","),
+      ...rows.map(r => [
+        r.no, r.name, r.gender, r.dob, r.className, r.teacher, r.village,
+        r.phone, r.isDisabled, r.isPoor, r.avgMonthly, r.avgSem1, r.avgSem2, r.avgAnnual
+      ].map(escapeCsv).join(","))
+    ];
+
+    const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const classSel = document.getElementById("exp-class-select")?.value || "all";
+    a.href = url;
+    a.download = `emis_students_${classSel}_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    if (statusEl) statusEl.textContent = `✅ បានទាញយកឯកសារ CSV ចំនួន ${rows.length} នាក់ រួចរាល់!`;
+  };
+
+  window.exportAllStudentsToExcel = function () {
+    const rows = collectExportRows();
+    const statusEl = document.getElementById("exp-status-msg");
+    if (rows.length === 0) {
+      if (statusEl) statusEl.textContent = "⚠️ មិនទាន់មានទិន្នន័យសិស្សសម្រាប់ទាញយកទេ។";
+      return;
+    }
+
+    const escHtml = (val) => String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    const classSel = document.getElementById("exp-class-select")?.value || "all";
+    const classTitle = classSel === "all" ? "ទាំង ៨ ថ្នាក់" : (EXP_CLASS_LABELS[classSel] || classSel);
+
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          body { font-family: 'Khmer OS Battambang', 'Battambang', sans-serif; }
+          table { border-collapse: collapse; width: 100%; }
+          th, td { border: 1px solid #333; padding: 5px; font-size: 11pt; }
+          th { background-color: #d1fae5; font-weight: bold; text-align: center; }
+          .center { text-align: center; }
+        </style>
+      </head>
+      <body>
+        <h3 style="text-align:center;">បញ្ជីទិន្នន័យសិស្សសរុប (${escHtml(classTitle)}) - សាលាបឋមសិក្សា ធម្មមង្គល</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ល.រ</th>
+              <th>គោត្តនាម និងនាម</th>
+              <th>ភេទ</th>
+              <th>ថ្ងៃខែឆ្នាំកំណើត</th>
+              <th>ថ្នាក់ទី</th>
+              <th>គ្រូបន្ទុកថ្នាក់</th>
+              <th>ភូមិ/អាសយដ្ឋាន</th>
+              <th>លេខទូរស័ព្ទអាណាព្យាបាល</th>
+              <th>សិស្សពិការ</th>
+              <th>សិស្សក្រីក្រ</th>
+              <th>ម.ប្រចាំខែ</th>
+              <th>ម.ឆមាសទី១</th>
+              <th>ម.ឆមាសទី២</th>
+              <th>ម.ប្រចាំឆ្នាំ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="center">${r.no}</td>
+                <td>${escHtml(r.name)}</td>
+                <td class="center">${escHtml(r.gender)}</td>
+                <td class="center">${escHtml(r.dob)}</td>
+                <td class="center">${escHtml(r.className)}</td>
+                <td>${escHtml(r.teacher)}</td>
+                <td>${escHtml(r.village)}</td>
+                <td class="center" style="mso-number-format:'\\@';">${escHtml(r.phone)}</td>
+                <td class="center">${escHtml(r.isDisabled)}</td>
+                <td class="center">${escHtml(r.isPoor)}</td>
+                <td class="center">${escHtml(r.avgMonthly)}</td>
+                <td class="center">${escHtml(r.avgSem1)}</td>
+                <td class="center">${escHtml(r.avgSem2)}</td>
+                <td class="center">${escHtml(r.avgAnnual)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `emis_students_${classSel}_${new Date().toISOString().slice(0, 10)}.xls`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    if (statusEl) statusEl.textContent = `✅ បានទាញយកឯកសារ Excel ចំនួន ${rows.length} នាក់ រួចរាល់!`;
+  };
+</script>
 </body>
 </html>
