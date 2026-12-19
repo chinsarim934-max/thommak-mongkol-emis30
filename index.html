@@ -20533,5 +20533,163 @@
     }, 800);
   });
 </script>
+  <!-- ផ្ទាំងស្វែងរកសិស្សរហ័សទូទាំងសាលា (Auto-Sync ពី Link 2) -->
+<div id="emis45-quick-search-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-5xl max-h-[90vh] rounded-2xl shadow-2xl border-2 border-sky-600 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-sky-800 to-blue-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        🔍 ស្វែងរកសិស្សរហ័សទូទាំងសាលា (ទាំង ៨ ថ្នាក់)
+      </h3>
+      <button onclick="document.getElementById('emis45-quick-search-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+        ✕ បិទ
+      </button>
+    </div>
+
+    <!-- ប្រអប់វាយស្វែងរក និងតម្រង -->
+    <div class="p-3 sm:p-4 bg-sky-50 border-b border-sky-200 flex flex-wrap gap-2 items-center">
+      <input
+        id="qs-search-input"
+        type="text"
+        oninput="renderQuickSearchResults()"
+        placeholder="វាយឈ្មោះសិស្ស ភូមិ ឬលេខទូរស័ព្ទអាណាព្យាបាល..."
+        class="flex-1 min-w-[220px] px-3 py-2 text-sm font-bold rounded-xl border-2 border-sky-400 focus:outline-none focus:border-blue-700 bg-white text-slate-900"
+      />
+      <select id="qs-class-filter" onchange="renderQuickSearchResults()" class="px-3 py-2 text-xs sm:text-sm font-bold rounded-xl bg-white text-sky-950 border-2 border-sky-300">
+        <option value="all">គ្រប់ថ្នាក់ទាំង ៨</option>
+        <option value="k_mid">មត្តេយ្យមធ្យម</option>
+        <option value="k_high">មត្តេយ្យខ្ពស់</option>
+        <option value="g1">ថ្នាក់ទី១</option>
+        <option value="g2">ថ្នាក់ទី២</option>
+        <option value="g3">ថ្នាក់ទី៣</option>
+        <option value="g4">ថ្នាក់ទី៤</option>
+        <option value="g5">ថ្នាក់ទី៥</option>
+        <option value="g6">ថ្នាក់ទី៦</option>
+      </select>
+      <span id="qs-result-count" class="px-3 py-2 rounded-xl bg-sky-700 text-white text-xs font-bold">
+        រកឃើញ៖ 0 នាក់
+      </span>
+    </div>
+
+    <!-- តារាងលទ្ធផល -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-800 text-white text-center">
+              <th class="border border-slate-600 py-2 px-2 w-10">ល.រ</th>
+              <th class="border border-slate-600 py-2 px-2">គោត្តនាម និងនាម</th>
+              <th class="border border-slate-600 py-2 px-2 w-16">ភេទ</th>
+              <th class="border border-slate-600 py-2 px-2">ថ្នាក់ទី</th>
+              <th class="border border-slate-600 py-2 px-2">ភូមិ / អាសយដ្ឋាន</th>
+              <th class="border border-slate-600 py-2 px-2">ស្ថានភាព</th>
+              <th class="border border-slate-600 py-2 px-2 w-24">មធ្យមភាគ</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-qs-tbody">
+            <tr>
+              <td colspan="7" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                វាយឈ្មោះសិស្សដើម្បីចាប់ផ្តើមស្វែងរក...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ប៊ូតុងអណ្តែត (Floating Button) នៅពីលើប៊ូតុងតារាងកិត្តិយស -->
+<button onclick="openQuickSearchModal()" title="ស្វែងរកសិស្សរហ័សទូទាំងសាលា" class="fixed bottom-16 right-5 z-40 px-4 py-2.5 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white font-bold text-xs sm:text-sm rounded-full shadow-xl border-2 border-white flex items-center gap-1.5">
+  🔍 ស្វែងរកសិស្ស
+</button>
+
+<script>
+  const QS_CLASS_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+
+  window.renderQuickSearchResults = function () {
+    const tbody = document.getElementById("emis45-qs-tbody");
+    const countEl = document.getElementById("qs-result-count");
+    const keyword = (document.getElementById("qs-search-input")?.value || "").trim().toLowerCase();
+    const classFilter = document.getElementById("qs-class-filter")?.value || "all";
+    if (!tbody || !countEl) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    const matches = [];
+
+    Object.keys(QS_CLASS_LABELS).forEach((clsId) => {
+      if (classFilter !== "all" && classFilter !== clsId) return;
+      const students = Array.isArray(synced[clsId]?.students) ? synced[clsId].students : [];
+
+      students.forEach((s) => {
+        if (!s) return;
+        const name = (s.name || s.fullName || "").toString();
+        const village = (s.village || s.address || "").toString();
+        const phone = (s.phone || s.parentPhone || "").toString();
+        const haystack = `${name} ${village} ${phone} ${QS_CLASS_LABELS[clsId]}`.toLowerCase();
+
+        if (!keyword || haystack.includes(keyword)) {
+          const tags = [];
+          if (s.isDisabled) tags.push("ពិការ");
+          if (s.isPoor) tags.push("ក្រីក្រ");
+
+          const rawAvg = s.monthlyAvg ?? s.average ?? s.avg ?? null;
+          const avgNum = rawAvg !== null && rawAvg !== "" ? parseFloat(rawAvg) : NaN;
+
+          matches.push({
+            name: name || "-",
+            gender: s.gender || "-",
+            className: QS_CLASS_LABELS[clsId],
+            village: village || "-",
+            status: tags.length ? tags.join(", ") : "ធម្មតា",
+            avg: isNaN(avgNum) ? "-" : avgNum.toFixed(2),
+            isLow: !isNaN(avgNum) && avgNum < 5.0
+          });
+        }
+      });
+    });
+
+    countEl.textContent = `រកឃើញ៖ ${matches.length} នាក់`;
+
+    if (matches.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+            រកមិនឃើញសិស្សដែលត្រូវនឹងពាក្យ "${keyword}" ទេ
+          </td>
+        </tr>`;
+      return;
+    }
+
+    tbody.innerHTML = matches.map((s, i) => `
+      <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-sky-50/40'} text-center hover:bg-amber-50/70">
+        <td class="border border-slate-300 py-1.5 px-2 font-bold">${i + 1}</td>
+        <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-blue-950">${s.name}</td>
+        <td class="border border-slate-300 py-1.5 px-2 font-bold ${s.gender === 'ស្រី' ? 'text-rose-600' : 'text-emerald-700'}">${s.gender}</td>
+        <td class="border border-slate-300 py-1.5 px-2 font-bold text-sky-900">${s.className}</td>
+        <td class="border border-slate-300 py-1.5 px-2 text-left text-slate-700">${s.village}</td>
+        <td class="border border-slate-300 py-1.5 px-2 text-xs font-bold text-slate-700">${s.status}</td>
+        <td class="border border-slate-300 py-1.5 px-2 font-extrabold ${s.isLow ? 'text-rose-600' : 'text-emerald-700'}">${s.avg}</td>
+      </tr>
+    `).join("");
+  };
+
+  window.openQuickSearchModal = function () {
+    const modal = document.getElementById("emis45-quick-search-modal");
+    if (!modal) return;
+    window.renderQuickSearchResults();
+    modal.classList.remove("hidden");
+    setTimeout(() => document.getElementById("qs-search-input")?.focus(), 100);
+  };
+</script>
 </body>
 </html>
