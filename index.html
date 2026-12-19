@@ -18994,5 +18994,49 @@
     }, 800);
   });
 </script>
+<script>
+  // អាប់ដេតលេខក្នុងប្រអប់ «ស្ថិតិរហ័ស (Auto-Sync)» ឱ្យត្រូវគ្នាជាមួយទិន្នន័យពិតពី Link 2
+  function toKhmerNum(num) {
+    const kh = ["០", "១", "២", "៣", "៤", "៥", "៦", "៧", "៨", "៩"];
+    return String(num).replace(/\d/g, d => kh[d]);
+  }
+
+  function syncQuickStatsBox() {
+    const synced = window.emis45SyncedClasses || {};
+    const classIds = ["k_mid", "k_high", "g1", "g2", "g3", "g4", "g5", "g6"];
+
+    let totalStudents = 0;
+    let totalTeachers = 0;
+
+    classIds.forEach(id => {
+      const cData = synced[id];
+      if (!cData) return;
+      if (Array.isArray(cData.students)) totalStudents += cData.students.length;
+      if (cData.settings?.teacher || cData.settings?.teacherName || cData.teacherName) {
+        totalTeachers++;
+      }
+    });
+
+    // បើមិនទាន់បានបំពេញឈ្មោះគ្រូគ្រប់ថ្នាក់ កំណត់យ៉ាងតិច ៨ (តាមចំនួនថ្នាក់)
+    if (totalTeachers === 0 && Object.keys(synced).length > 0) {
+      totalTeachers = 8;
+    }
+
+    // ស្វែងរកប្រអប់ «ស្ថិតិរហ័ស» រួចប្តូរលេខសិស្សសរុប
+    document.querySelectorAll("div, span, p, td, li").forEach(el => {
+      const text = (el.textContent || "").trim();
+      if (text === "សិស្សសរុប:" && el.nextElementSibling) {
+        el.nextElementSibling.textContent = toKhmerNum(totalStudents);
+      }
+    });
+  }
+
+  // ពិនិត្យ និងអាប់ដេតរៀងរាល់ ១.៥ វិនាទី ពេល Firebase ទាញទិន្នន័យមកដល់
+  setInterval(() => {
+    if (window.emis45SyncedClasses && Object.keys(window.emis45SyncedClasses).length > 0) {
+      syncQuickStatsBox();
+    }
+  }, 1500);
+</script>
 </body>
 </html>
