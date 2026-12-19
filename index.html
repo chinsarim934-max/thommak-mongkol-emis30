@@ -1,1 +1,422 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កម្មវិធីគ្រប់គ្រងទិន្នន័យសាលារៀន — បឋមសិក្សា ធម្មមង្គល</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Siemreap', 'Khmer OS Siemreap', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .font-moul { font-family: 'Moul', 'Khmer OS Moul Light', serif; }
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body class="p-3 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
 
+    <!-- Header -->
+    <div class="card p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 border-b-4 border-amber-400">
+      <div>
+        <h1 class="font-moul text-xl md:text-2xl text-blue-900">កម្មវិធីគ្រប់គ្រងទិន្នន័យសាលារៀន</h1>
+        <p class="text-sm md:text-base text-slate-700 mt-1">
+          សាលាបឋមសិក្សា <strong>ធម្មមង្គល</strong> • លេខកូដសាលា: <strong>03130406021</strong> • នាយិកាសាលា: <strong>មែ ណារី</strong>
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <span id="auto-cloud-status" class="px-3 py-1.5 rounded-full text-xs md:text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300">
+          🟡 កំពុងភ្ជាប់ Cloud Auto-Sync...
+        </span>
+        <button onclick="exportAllToExcel()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
+          📥 នាំចេញ Excel
+        </button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold shadow">
+          🖨️ បោះពុម្ព A4
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      <div class="card p-4 text-center border-t-4 border-blue-600">
+        <div class="text-xs md:text-sm text-slate-600 font-bold">សិស្សសរុបទូទាំងសាលា</div>
+        <div id="kpi-total" class="text-2xl md:text-3xl font-bold text-blue-900 mt-1">0</div>
+      </div>
+      <div class="card p-4 text-center border-t-4 border-pink-500">
+        <div class="text-xs md:text-sm text-slate-600 font-bold">សិស្សស្រីសរុប</div>
+        <div id="kpi-female" class="text-2xl md:text-3xl font-bold text-pink-600 mt-1">0</div>
+      </div>
+      <div class="card p-4 text-center border-t-4 border-sky-500">
+        <div class="text-xs md:text-sm text-slate-600 font-bold">សិស្សប្រុសសរុប</div>
+        <div id="kpi-male" class="text-2xl md:text-3xl font-bold text-sky-700 mt-1">0</div>
+      </div>
+      <div class="card p-4 text-center border-t-4 border-emerald-500">
+        <div class="text-xs md:text-sm text-slate-600 font-bold">ថ្នាក់ដែលបានភ្ជាប់</div>
+        <div id="kpi-classes" class="text-2xl md:text-3xl font-bold text-emerald-700 mt-1">0 / 8</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 no-print">
+      <button onclick="switchTab('overview')" id="tab-overview" class="px-4 py-2 rounded-lg font-bold text-sm bg-amber-400 text-slate-900 shadow">
+        📊 សរុបតាមថ្នាក់ (ទាំង ៨ ថ្នាក់)
+      </button>
+      <button onclick="switchTab('search')" id="tab-search" class="px-4 py-2 rounded-lg font-bold text-sm bg-white text-slate-800 hover:bg-slate-100 shadow">
+        🔍 ស្វែងរកសិស្សរហ័ស
+      </button>
+      <button onclick="switchTab('honor')" id="tab-honor" class="px-4 py-2 rounded-lg font-bold text-sm bg-white text-slate-800 hover:bg-slate-100 shadow">
+        🏆 តារាងកិត្តិយសទូទាំងសាលា
+      </button>
+    </div>
+
+    <!-- Tab 1: Overview Table (Auto-aggregated from Link 2) -->
+    <div id="panel-overview" class="card p-4 md:p-5 overflow-x-auto">
+      <h2 class="font-moul text-base md:text-lg text-blue-900 mb-3">តារាងបូកសរុបទិន្នន័យសិស្សទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)</h2>
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="bg-blue-900 text-white">
+            <th class="border border-slate-300 px-3 py-2 text-center">ល.រ</th>
+            <th class="border border-slate-300 px-3 py-2 text-left">កម្រិតថ្នាក់</th>
+            <th class="border border-slate-300 px-3 py-2 text-left">គ្រូបន្ទុកថ្នាក់</th>
+            <th class="border border-slate-300 px-3 py-2 text-center">សិស្សសរុប</th>
+            <th class="border border-slate-300 px-3 py-2 text-center">ស្រី</th>
+            <th class="border border-slate-300 px-3 py-2 text-center">ប្រុស</th>
+            <th class="border border-slate-300 px-3 py-2 text-center">ស្ថានភាព Sync</th>
+          </tr>
+        </thead>
+        <tbody id="overview-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab 2: Quick Student Search -->
+    <div id="panel-search" class="card p-4 md:p-5 hidden space-y-3">
+      <div class="flex flex-col md:flex-row gap-3 items-center justify-between">
+        <h2 class="font-moul text-base md:text-lg text-blue-900">ស្វែងរកសិស្សរហ័សទូទាំងសាលា</h2>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto no-print">
+          <input id="search-input" type="text" oninput="renderSearchTable()" placeholder="វាយឈ្មោះសិស្ស ឬថ្នាក់..." class="px-3 py-2 border border-slate-300 rounded-lg text-sm w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="search-class-filter" onchange="renderSearchTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+            <option value="all">គ្រប់ថ្នាក់ទាំងអស់</option>
+          </select>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-800 text-white">
+              <th class="border border-slate-300 px-3 py-2 text-center">ល.រ</th>
+              <th class="border border-slate-300 px-3 py-2 text-left">គោត្តនាម-នាម</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">ភេទ</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">ថ្នាក់</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">មធ្យមភាគ</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">និទ្ទេស</th>
+            </tr>
+          </thead>
+          <tbody id="search-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: All-School Honor Roll -->
+    <div id="panel-honor" class="card p-4 md:p-5 hidden space-y-3">
+      <div class="flex flex-col md:flex-row gap-3 items-center justify-between">
+        <h2 class="font-moul text-base md:text-lg text-amber-700">🏆 តារាងកិត្តិយសទូទាំងសាលា</h2>
+        <select id="honor-class-filter" onchange="renderHonorTable()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white no-print">
+          <option value="all">សរុបទូទាំងសាលា (Top 5 តាមថ្នាក់)</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="bg-amber-500 text-slate-900">
+              <th class="border border-slate-300 px-3 py-2 text-center">ចំណាត់ថ្នាក់</th>
+              <th class="border border-slate-300 px-3 py-2 text-left">គោត្តនាម-នាម</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">ភេទ</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">ថ្នាក់</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">មធ្យមភាគ</th>
+              <th class="border border-slate-300 px-3 py-2 text-center">និទ្ទេស</th>
+            </tr>
+          </thead>
+          <tbody id="honor-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase Auto-Sync Script (Zero Manual API Key Required) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const EMBEDDED_SCHOOL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAtgDN6HcnOxIe6X6WDrJkim-os5Zj-OgY",
+      authDomain: "thommamongkol-school27-b948d.firebaseapp.com",
+      projectId: "thommamongkol-school27-b948d",
+      storageBucket: "thommamongkol-school27-b948d.firebasestorage.app",
+      messagingSenderId: "715512358070",
+      appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
+    };
+
+    const CLASS_LABELS = {
+      k_mid: "មត្តេយ្យមធ្យម",
+      k_high: "មត្តេយ្យខ្ពស់",
+      g1: "ថ្នាក់ទី១",
+      g2: "ថ្នាក់ទី២",
+      g3: "ថ្នាក់ទី៣",
+      g4: "ថ្នាក់ទី៤",
+      g5: "ថ្នាក់ទី៥",
+      g6: "ថ្នាក់ទី៦"
+    };
+
+    // Populate class filters
+    ["search-class-filter", "honor-class-filter"].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      Object.entries(CLASS_LABELS).forEach(([k, v]) => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+    });
+
+    window.emis45SyncedClasses = {};
+
+    // Load cached data immediately for instant startup even offline
+    try {
+      const cached = localStorage.getItem("emis45_cached_classes");
+      if (cached) window.emis45SyncedClasses = JSON.parse(cached);
+    } catch (_) {}
+
+    function isFemale(gender) {
+      const g = String(gender || "").trim().toLowerCase();
+      return g === "ស្រី" || g === "ស" || g === "f" || g === "female";
+    }
+
+    function getStudentAvg(s) {
+      const raw = s?.avg ?? s?.average ?? s?.sem1Avg ?? s?.sem2Avg ?? s?.scores?.avg ?? s?.scores?.sem1?.avg ?? null;
+      if (raw === null || raw === undefined || raw === "") return null;
+      const n = parseFloat(raw);
+      return isNaN(n) ? null : n;
+    }
+
+    function getGradeLabel(avg) {
+      if (avg === null) return "-";
+      if (avg >= 8.5) return "A (ល្អប្រសើរ)";
+      if (avg >= 7.5) return "B (ល្អណាស់)";
+      if (avg >= 6.5) return "C (ល្អ)";
+      if (avg >= 5.0) return "D (មធ្យម)";
+      return "F (ខ្សោយ)";
+    }
+
+    function renderAll() {
+      const data = window.emis45SyncedClasses || {};
+      let totalStudents = 0, totalFemale = 0, connectedClasses = 0;
+
+      const tbody = document.getElementById("overview-tbody");
+      tbody.innerHTML = Object.entries(CLASS_LABELS).map(([clsId, label], idx) => {
+        const clsObj = data[clsId] || {};
+        const students = Array.isArray(clsObj.students) ? clsObj.students : [];
+        const female = students.filter(s => isFemale(s.gender)).length;
+        const male = students.length - female;
+        const teacher = clsObj.teacherName || clsObj.teacher?.name || "មិនទាន់កំណត់";
+        const hasData = Object.keys(clsObj).length > 0;
+
+        if (hasData) connectedClasses++;
+        totalStudents += students.length;
+        totalFemale += female;
+
+        return `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-blue-50">
+            <td class="border border-slate-300 px-3 py-2 text-center font-bold">${idx + 1}</td>
+            <td class="border border-slate-300 px-3 py-2 font-bold text-blue-900">${label}</td>
+            <td class="border border-slate-300 px-3 py-2">${teacher}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center font-bold">${students.length}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center text-pink-600 font-bold">${female}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center text-sky-700 font-bold">${male}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center">
+              ${hasData
+                ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">🟢 បានភ្ជាប់</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">⚪ រង់ចាំទិន្នន័យ</span>'}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("kpi-total").textContent = totalStudents;
+      document.getElementById("kpi-female").textContent = totalFemale;
+      document.getElementById("kpi-male").textContent = totalStudents - totalFemale;
+      document.getElementById("kpi-classes").textContent = `${connectedClasses} / 8`;
+
+      window.renderSearchTable();
+      window.renderHonorTable();
+    }
+
+    window.renderSearchTable = function () {
+      const q = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+      const clsFilter = document.getElementById("search-class-filter")?.value || "all";
+      const data = window.emis45SyncedClasses || {};
+      const rows = [];
+
+      Object.entries(CLASS_LABELS).forEach(([clsId, label]) => {
+        if (clsFilter !== "all" && clsFilter !== clsId) return;
+        const students = Array.isArray(data[clsId]?.students) ? data[clsId].students : [];
+        students.forEach(s => {
+          const name = String(s.name || s.fullName || "-");
+          if (q && !name.toLowerCase().includes(q) && !label.toLowerCase().includes(q)) return;
+          const avg = getStudentAvg(s);
+          rows.push({ name, gender: s.gender || "-", label, avg });
+        });
+      });
+
+      const tbody = document.getElementById("search-tbody");
+      tbody.innerHTML = rows.length
+        ? rows.map((r, i) => `
+          <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+            <td class="border border-slate-300 px-3 py-2 text-center">${i + 1}</td>
+            <td class="border border-slate-300 px-3 py-2 font-bold">${r.name}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center">${r.gender}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center">${r.label}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center font-bold">${r.avg !== null ? r.avg.toFixed(2) : "-"}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center">${getGradeLabel(r.avg)}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="6" class="border border-slate-300 px-3 py-6 text-center text-slate-500">មិនមានទិន្នន័យសិស្សទេ</td></tr>`;
+    };
+
+    window.renderHonorTable = function () {
+      const clsFilter = document.getElementById("honor-class-filter")?.value || "all";
+      const data = window.emis45SyncedClasses || {};
+      const list = [];
+
+      Object.entries(CLASS_LABELS).forEach(([clsId, label]) => {
+        if (clsFilter !== "all" && clsFilter !== clsId) return;
+        const students = Array.isArray(data[clsId]?.students) ? data[clsId].students : [];
+        const scored = students
+          .map(s => ({ name: s.name || s.fullName || "-", gender: s.gender || "-", label, avg: getStudentAvg(s) }))
+          .filter(s => s.avg !== null)
+          .sort((a, b) => b.avg - a.avg);
+        list.push(...(clsFilter === "all" ? scored.slice(0, 5) : scored));
+      });
+
+      list.sort((a, b) => b.avg - a.avg);
+
+      const tbody = document.getElementById("honor-tbody");
+      tbody.innerHTML = list.length
+        ? list.map((r, i) => `
+          <tr class="${i % 2 === 0 ? 'bg-amber-50/40' : 'bg-white'}">
+            <td class="border border-slate-300 px-3 py-2 text-center font-bold">${i + 1}</td>
+            <td class="border border-slate-300 px-3 py-2 font-bold text-blue-900">${r.name}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center">${r.gender}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center">${r.label}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center font-bold text-emerald-700">${r.avg.toFixed(2)}</td>
+            <td class="border border-slate-300 px-3 py-2 text-center font-bold">${getGradeLabel(r.avg)}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="6" class="border border-slate-300 px-3 py-6 text-center text-slate-500">មិនទាន់មានពិន្ទុមធ្យមភាគពីថ្នាក់រៀនទេ</td></tr>`;
+    };
+
+    window.switchTab = function (tab) {
+      ["overview", "search", "honor"].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = "px-4 py-2 rounded-lg font-bold text-sm bg-amber-400 text-slate-900 shadow";
+        } else {
+          btn.className = "px-4 py-2 rounded-lg font-bold text-sm bg-white text-slate-800 hover:bg-slate-100 shadow";
+        }
+      });
+    };
+
+    window.exportAllToExcel = function () {
+      const data = window.emis45SyncedClasses || {};
+      const rows = [];
+      Object.entries(CLASS_LABELS).forEach(([clsId, label]) => {
+        const students = Array.isArray(data[clsId]?.students) ? data[clsId].students : [];
+        students.forEach((s, idx) => {
+          const avg = getStudentAvg(s);
+          rows.push({
+            "ល.រ": idx + 1,
+            "ថ្នាក់": label,
+            "គោត្តនាម-នាម": s.name || s.fullName || "-",
+            "ភេទ": s.gender || "-",
+            "មធ្យមភាគ": avg !== null ? avg.toFixed(2) : "-",
+            "និទ្ទេស": getGradeLabel(avg)
+          });
+        });
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "សិស្សសរុប");
+      XLSX.writeFile(wb, "Thommamongkol_School_Report.xlsx");
+    };
+
+    // Initial render from cache
+    renderAll();
+
+    // Initialize Firebase with permanent offline persistence
+    const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SCHOOL_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+
+    async function startPermanentCloudSync() {
+      const badge = document.getElementById("auto-cloud-status");
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+      } catch (_) {}
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          try {
+            await signInAnonymously(auth);
+          } catch (err) {
+            if (badge) badge.textContent = "🔴 ភ្ជាប់ Auth មិនបាន";
+          }
+          return;
+        }
+
+        const colRef = collection(db, "artifacts/moeys-emis-thommamongkol-school27/public/data/emis45_classes");
+        onSnapshot(colRef, (snapshot) => {
+          const fresh = {};
+          snapshot.forEach(docSnap => {
+            const parts = docSnap.id.split("_");
+            const clsId = parts.length > 1 ? parts.slice(1).join("_") : docSnap.id;
+            fresh[clsId] = docSnap.data() || {};
+          });
+          window.emis45SyncedClasses = fresh;
+          localStorage.setItem("emis45_cached_classes", JSON.stringify(fresh));
+          if (badge) {
+            badge.textContent = "🟢 Cloud Auto-Sync ភ្ជាប់ជាប់រហូត";
+            badge.className = "px-3 py-1.5 rounded-full text-xs md:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+          }
+          renderAll();
+        }, (err) => {
+          if (badge) badge.textContent = "🟠 កំពុងរង់ចាំអ៊ីនធឺណិត (Offline)";
+        });
+      });
+    }
+
+    startPermanentCloudSync();
+    window.addEventListener("online", startPermanentCloudSync);
+  </script>
+</body>
+</html>
