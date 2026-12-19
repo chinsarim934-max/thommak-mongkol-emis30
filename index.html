@@ -20043,5 +20043,67 @@
     }, 800);
   });
 </script>
+<script>
+  // អាប់ដេតតារាង «តារាងបូកសរុបមធ្យមភាគប្រចាំខែ... ទូទាំងសាលា» ពី window.emis45SyncedClasses
+  function toKhNum(num) {
+    const kh = ["០", "១", "២", "៣", "៤", "៥", "៦", "៧", "៨", "៩"];
+    return String(num).replace(/\d/g, d => kh[d]);
+  }
+
+  function syncSchoolMonthlyAvgSummaryTable() {
+    const synced = window.emis45SyncedClasses || {};
+    if (Object.keys(synced).length === 0) return;
+
+    const classMap = [
+      { id: "k_mid", label: "ថ្នាក់មត្តេយ្យមធ្យម" },
+      { id: "k_high", label: "ថ្នាក់មត្តេយ្យខ្ពស់" },
+      { id: "g1", label: "ថ្នាក់ទី១" },
+      { id: "g2", label: "ថ្នាក់ទី២" },
+      { id: "g3", label: "ថ្នាក់ទី៣" },
+      { id: "g4", label: "ថ្នាក់ទី៤" },
+      { id: "g5", label: "ថ្នាក់ទី៥" },
+      { id: "g6", label: "ថ្នាក់ទី៦" }
+    ];
+
+    // ស្វែងរកតារាងដែលមានជួរឈរ "កម្រិតថ្នាក់" និង "ក្រោម 5.00"
+    document.querySelectorAll("table").forEach(table => {
+      const headText = table.querySelector("thead")?.textContent || "";
+      if (!headText.includes("កម្រិតថ្នាក់") || !headText.includes("ក្រោម 5.00")) return;
+
+      const tbody = table.querySelector("tbody");
+      if (!tbody) return;
+
+      tbody.innerHTML = classMap.map(cls => {
+        const students = Array.isArray(synced[cls.id]?.students) ? synced[cls.id].students : [];
+        let cUnder5 = 0, c5to649 = 0, c65to799 = 0, c8to10 = 0;
+
+        students.forEach(s => {
+          if (!s) return;
+          const raw = s.monthlyAvg ?? s.average ?? s.avg ?? s.scores?.["ធ្នូ"]?.avg ?? null;
+          const avg = raw !== null && raw !== "" ? parseFloat(raw) : null;
+          if (avg === null || isNaN(avg)) return;
+          if (avg < 5.0) cUnder5++;
+          else if (avg < 6.5) c5to649++;
+          else if (avg < 8.0) c65to799++;
+          else c8to10++;
+        });
+
+        return `
+          <tr style="text-align:center;">
+            <td style="text-align:left; font-weight:bold; padding:6px; border:1px solid #d1d5db;">${cls.label}</td>
+            <td style="padding:6px; border:1px solid #d1d5db;">${toKhNum(students.length)}</td>
+            <td style="padding:6px; border:1px solid #d1d5db; color:#dc2626; font-weight:bold;">${toKhNum(cUnder5)}</td>
+            <td style="padding:6px; border:1px solid #d1d5db;">${toKhNum(c5to649)}</td>
+            <td style="padding:6px; border:1px solid #d1d5db;">${toKhNum(c65to799)}</td>
+            <td style="padding:6px; border:1px solid #d1d5db; color:#059669; font-weight:bold;">${toKhNum(c8to10)}</td>
+          </tr>
+        `;
+      }).join("");
+    });
+  }
+
+  // រត់ពិនិត្យ និងអាប់ដេតដោយស្វ័យប្រវត្តិរៀងរាល់ ១.៥ វិនាទី
+  setInterval(syncSchoolMonthlyAvgSummaryTable, 1500);
+</script>
 </body>
 </html>
