@@ -15981,5 +15981,221 @@
     }, 800);
   });
 </script>
+  <!-- ផ្ទាំងបញ្ជីសិស្សពិគ្រោះសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link 2) -->
+<div id="emis45-counseling-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-5xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-fuchsia-700 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-fuchsia-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        💬 បញ្ជីសិស្សពិគ្រោះសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)
+      </h3>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="coun-class-select" onchange="renderCounselingStudentsTable()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-fuchsia-950 border border-fuchsia-300">
+          <option value="all">គ្រប់ថ្នាក់ទាំង ៨</option>
+          <option value="k_mid">មត្តេយ្យមធ្យម</option>
+          <option value="k_high">មត្តេយ្យខ្ពស់</option>
+          <option value="g1">ថ្នាក់ទី១</option>
+          <option value="g2">ថ្នាក់ទី២</option>
+          <option value="g3">ថ្នាក់ទី៣</option>
+          <option value="g4">ថ្នាក់ទី៤</option>
+          <option value="g5">ថ្នាក់ទី៥</option>
+          <option value="g6">ថ្នាក់ទី៦</option>
+        </select>
+        <button onclick="printCounselingStudentsReport()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+          🖨️ បោះពុម្ព (A4)
+        </button>
+        <button onclick="document.getElementById('emis45-counseling-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+          ✕ បិទ
+        </button>
+      </div>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+        <div class="bg-fuchsia-50 border border-fuchsia-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">សិស្សពិគ្រោះសរុប</p>
+          <p id="coun-sum-total" class="text-xl font-extrabold text-fuchsia-900">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ស្រី</p>
+          <p id="coun-sum-female" class="text-xl font-extrabold text-rose-600">0</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ប្រុស</p>
+          <p id="coun-sum-male" class="text-xl font-extrabold text-emerald-700">0</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-fuchsia-800 text-white text-center">
+              <th class="border border-fuchsia-600 py-1.5 px-2 w-10">ល.រ</th>
+              <th class="border border-fuchsia-600 py-1.5 px-2">គោត្តនាម និងនាម</th>
+              <th class="border border-fuchsia-600 py-1.5 px-2 w-16">ភេទ</th>
+              <th class="border border-fuchsia-600 py-1.5 px-2">ថ្នាក់ទី</th>
+              <th class="border border-fuchsia-600 py-1.5 px-2">បញ្ហា / មូលហេតុពិគ្រោះ</th>
+              <th class="border border-fuchsia-600 py-1.5 px-2">លេខទូរស័ព្ទអាណាព្យាបាល</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-counseling-tbody">
+            <tr>
+              <td colspan="6" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                មិនទាន់មានទិន្នន័យសិស្សពិគ្រោះពី Link ទី២ ទេ
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const COUN_CLASS_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+
+  window.renderCounselingStudentsTable = function () {
+    const tbody = document.getElementById("emis45-counseling-tbody");
+    const classFilter = document.getElementById("coun-class-select")?.value || "all";
+    if (!tbody) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    const list = [];
+
+    Object.keys(COUN_CLASS_LABELS).forEach((clsId) => {
+      if (classFilter !== "all" && classFilter !== clsId) return;
+      const students = Array.isArray(synced[clsId]?.students) ? synced[clsId].students : [];
+      students.forEach((s) => {
+        if (!s) return;
+        const isFlagged = Boolean(s.isCounseling || s.needsCounseling || s.counselingNote || s.isAtRisk);
+        if (isFlagged) {
+          list.push({
+            name: s.name || s.fullName || "-",
+            gender: s.gender || "-",
+            className: COUN_CLASS_LABELS[clsId] || clsId,
+            note: s.counselingNote || s.issue || s.note || "ត្រូវការការពិគ្រោះយោបល់ និងតាមដាន",
+            phone: s.phone || s.parentPhone || "-"
+          });
+        }
+      });
+    });
+
+    const total = list.length;
+    const female = list.filter((s) => s.gender === "ស្រី").length;
+    const male = total - female;
+
+    document.getElementById("coun-sum-total").textContent = total;
+    document.getElementById("coun-sum-female").textContent = female;
+    document.getElementById("coun-sum-male").textContent = male;
+
+    if (total === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+            មិនមានទិន្នន័យសិស្សពិគ្រោះពី Link ទី២ ទេ
+          </td>
+        </tr>`;
+    } else {
+      tbody.innerHTML = list.map((s, i) => `
+        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-fuchsia-50/40'} text-center hover:bg-amber-50/60">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold">${i + 1}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-blue-950">${s.name}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold ${s.gender === 'ស្រី' ? 'text-rose-600' : 'text-emerald-700'}">${s.gender}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-fuchsia-900">${s.className}</td>
+          <td class="border border-slate-300 py-1.5 px-2 text-left text-slate-700">${s.note}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-mono text-xs">${s.phone}</td>
+        </tr>
+      `).join("");
+    }
+  };
+
+  window.openCounselingStudentsModal = function () {
+    const modal = document.getElementById("emis45-counseling-modal");
+    if (!modal) return;
+    window.renderCounselingStudentsTable();
+    modal.classList.remove("hidden");
+  };
+
+  window.printCounselingStudentsReport = function () {
+    const content = document.getElementById("emis45-counseling-tbody")?.innerHTML || "";
+    const classSel = document.getElementById("coun-class-select")?.value || "all";
+    const classLabel = classSel === "all" ? "ទាំង ៨ ថ្នាក់" : (COUN_CLASS_LABELS[classSel] || classSel);
+    const total = document.getElementById("coun-sum-total")?.textContent || "0";
+    const female = document.getElementById("coun-sum-female")?.textContent || "0";
+    const male = document.getElementById("coun-sum-male")?.textContent || "0";
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="km">
+      <head>
+        <meta charset="UTF-8">
+        <title>បញ្ជីសិស្សពិគ្រោះសរុប - សាលាបឋមសិក្សា ធម្មមង្គល</title>
+        <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 portrait; margin: 12mm; }
+          body { font-family: 'Battambang', sans-serif; font-size: 11pt; color: #000; }
+          h2, h3 { font-family: 'Moul', cursive; margin: 4px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+          th, td { border: 1px solid #000; padding: 6px; }
+          th { background: #fae8ff; }
+          .text-left { text-align: left; }
+          .text-center { text-align: center; }
+        </style>
+      </head>
+      <body>
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h3>ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+        <div style="margin-top:8px;">
+          <strong>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកត្រាំកក់</strong><br>
+          <strong>សាលាបឋមសិក្សា ធម្មមង្គល</strong>
+        </div>
+        <h2 style="margin-top:12px;">បញ្ជីសិស្សពិគ្រោះសរុប (${classLabel})</h2>
+        <p class="text-center">សរុប៖ <strong>${total}</strong> នាក់ (ស្រី៖ <strong>${female}</strong> នាក់, ប្រុស៖ <strong>${male}</strong> នាក់)</p>
+        <table>
+          <thead>
+            <tr>
+              <th>ល.រ</th>
+              <th>គោត្តនាម និងនាម</th>
+              <th>ភេទ</th>
+              <th>ថ្នាក់ទី</th>
+              <th>បញ្ហា / មូលហេតុពិគ្រោះ</th>
+              <th>លេខទូរស័ព្ទអាណាព្យាបាល</th>
+            </tr>
+          </thead>
+          <tbody>${content}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+  };
+
+  // ភ្ជាប់ប៊ូតុង «សិស្សពិគ្រោះសរុប» ដោយស្វ័យប្រវត្តិ
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, a").forEach((el) => {
+        if (el.textContent && el.textContent.trim().includes("សិស្សពិគ្រោះសរុប")) {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openCounselingStudentsModal();
+          }, true);
+        }
+      });
+    }, 800);
+  });
+</script>
 </body>
 </html>
