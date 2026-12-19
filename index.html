@@ -13240,7 +13240,64 @@
       window.__initFirebaseCloudSync();
     }
   </script>
-  <!-- Real-Time Listener: ទាញទិន្នន័យពី Link 2 (emis45_classes) មក Link 1 អូតូ -->
+  <!-- ផ្ទាំងសង្ខេបទិន្នន័យសិស្សសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link 2) -->
+<div id="emis45-summary-panel" class="max-w-6xl mx-auto my-4 p-3 sm:p-4 bg-white/95 rounded-2xl shadow-lg border-2 border-blue-700">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b-2 border-blue-200">
+    <h3 class="font-moul text-sm sm:text-base text-blue-900">
+      📊 ផ្ទាំងសង្ខេបទិន្នន័យសិស្សសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)
+    </h3>
+    <span id="emis45-sync-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+      កំពុងទាញទិន្នន័យពី Cloud...
+    </span>
+  </div>
+
+  <!-- កាតសង្ខេបសរុបរួម -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center">
+    <div class="bg-blue-50 border border-blue-300 rounded-xl p-2">
+      <p class="text-xs font-bold text-slate-600">សិស្សសរុប</p>
+      <p id="sum-all-total" class="text-xl font-extrabold text-blue-900">0</p>
+    </div>
+    <div class="bg-rose-50 border border-rose-300 rounded-xl p-2">
+      <p class="text-xs font-bold text-slate-600">សិស្សស្រីសរុប</p>
+      <p id="sum-all-female" class="text-xl font-extrabold text-rose-600">0</p>
+    </div>
+    <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+      <p class="text-xs font-bold text-slate-600">សិស្សប្រុសសរុប</p>
+      <p id="sum-all-male" class="text-xl font-extrabold text-emerald-700">0</p>
+    </div>
+    <div class="bg-purple-50 border border-purple-300 rounded-xl p-2">
+      <p class="text-xs font-bold text-slate-600">សិស្សពិការ / ក្រីក្រ</p>
+      <p id="sum-all-special" class="text-xl font-extrabold text-purple-700">0 / 0</p>
+    </div>
+  </div>
+
+  <!-- តារាងលម្អិតតាមថ្នាក់ទាំង ៨ -->
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-xs sm:text-sm">
+      <thead>
+        <tr class="bg-blue-900 text-white text-center">
+          <th class="border border-blue-700 py-1.5 px-2">ថ្នាក់ទី</th>
+          <th class="border border-blue-700 py-1.5 px-2">សិស្សសរុប</th>
+          <th class="border border-blue-700 py-1.5 px-2">ស្រី</th>
+          <th class="border border-blue-700 py-1.5 px-2">ប្រុស</th>
+          <th class="border border-blue-700 py-1.5 px-2">ពិការ</th>
+          <th class="border border-blue-700 py-1.5 px-2">ក្រីក្រ</th>
+          <th class="border border-blue-700 py-1.5 px-2">គ្រូបន្ទុកថ្នាក់</th>
+          <th class="border border-blue-700 py-1.5 px-2">ស្ថានភាព</th>
+        </tr>
+      </thead>
+      <tbody id="emis45-summary-tbody">
+        <tr>
+          <td colspan="8" class="border border-slate-300 py-4 text-center text-slate-500 font-bold">
+            កំពុងរង់ចាំទិន្នន័យពី Firebase Cloud...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Real-Time Listener: ទាញទិន្នន័យពី Link 2 (emis45_classes) មក Link 1 អូតូ -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -13256,12 +13313,97 @@
   };
 
   const schoolCode = "03130406021";
+  const CLASSES = [
+    { id: "k_mid", label: "មត្តេយ្យមធ្យម" },
+    { id: "k_high", label: "មត្តេយ្យខ្ពស់" },
+    { id: "g1", label: "ថ្នាក់ទី១" },
+    { id: "g2", label: "ថ្នាក់ទី២" },
+    { id: "g3", label: "ថ្នាក់ទី៣" },
+    { id: "g4", label: "ថ្នាក់ទី៤" },
+    { id: "g5", label: "ថ្នាក់ទី៥" },
+    { id: "g6", label: "ថ្នាក់ទី៦" }
+  ];
+
   const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // បង្កើតកន្លែងផ្ទុកទិន្នន័យបណ្តោះអាសន្នពី Link 2 នៅលើ Link 1
   window.emis45SyncedClasses = window.emis45SyncedClasses || {};
+
+  function renderEmis45SummaryTable() {
+    const tbody = document.getElementById("emis45-summary-tbody");
+    const badge = document.getElementById("emis45-sync-badge");
+    if (!tbody) return;
+
+    let grandTotal = 0;
+    let grandFemale = 0;
+    let grandMale = 0;
+    let grandDisabled = 0;
+    let grandPoor = 0;
+    let syncedCount = 0;
+
+    const rowsHtml = CLASSES.map((cls, idx) => {
+      const cData = window.emis45SyncedClasses[cls.id];
+      const students = Array.isArray(cData?.students) ? cData.students : [];
+      const total = students.length;
+      const female = students.filter(s => s.gender === "ស្រី").length;
+      const male = total - female;
+      const disabled = students.filter(s => Boolean(s.isDisabled)).length;
+      const poor = students.filter(s => Boolean(s.isPoor)).length;
+      const teacher = cData?.settings?.teacher || "-";
+      const hasData = Boolean(cData);
+
+      if (hasData) syncedCount++;
+      grandTotal += total;
+      grandFemale += female;
+      grandMale += male;
+      grandDisabled += disabled;
+      grandPoor += poor;
+
+      return `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-blue-50/40'} text-center hover:bg-amber-50/60">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-blue-900">
+            <a href="https://chinsarim934-max.github.io/thommak-mongkol-emis45/?class=${cls.id}" class="hover:underline">
+              ${cls.label}
+            </a>
+          </td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-blue-900">${total}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-rose-600">${female}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-emerald-700">${male}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-purple-700">${disabled}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-amber-700">${poor}</td>
+          <td class="border border-slate-300 py-1.5 px-2 text-slate-700 font-bold whitespace-nowrap">${teacher}</td>
+          <td class="border border-slate-300 py-1.5 px-2">
+            ${hasData
+              ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ Sync រួច</span>'
+              : '<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">មិនទាន់មានទិន្នន័យ</span>'}
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.innerHTML = rowsHtml + `
+      <tr class="bg-blue-100 font-extrabold text-center text-blue-950">
+        <td class="border border-blue-400 py-2 px-2 text-left">សរុបរួមទាំង ៨ ថ្នាក់</td>
+        <td class="border border-blue-400 py-2 px-2">${grandTotal}</td>
+        <td class="border border-blue-400 py-2 px-2 text-rose-700">${grandFemale}</td>
+        <td class="border border-blue-400 py-2 px-2 text-emerald-800">${grandMale}</td>
+        <td class="border border-blue-400 py-2 px-2 text-purple-800">${grandDisabled}</td>
+        <td class="border border-blue-400 py-2 px-2 text-amber-800">${grandPoor}</td>
+        <td colspan="2" class="border border-blue-400 py-2 px-2 text-xs">បានភ្ជាប់ ${syncedCount}/8 ថ្នាក់</td>
+      </tr>
+    `;
+
+    document.getElementById("sum-all-total").textContent = grandTotal;
+    document.getElementById("sum-all-female").textContent = grandFemale;
+    document.getElementById("sum-all-male").textContent = grandMale;
+    document.getElementById("sum-all-special").textContent = `${grandDisabled} / ${grandPoor}`;
+
+    if (badge) {
+      badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      badge.textContent = `✓ Auto-Sync ជោគជ័យ (${syncedCount}/8 ថ្នាក់)`;
+    }
+  }
 
   signInAnonymously(auth).then(() => {
     const colRef = collection(db, "artifacts", "moeys-emis-thommamongkol-school27", "public", "data", "emis45_classes");
@@ -13278,19 +13420,15 @@
         }
       });
 
-      console.log("បានទាញទិន្នន័យពី Link 2 មក Link 1 រួចរាល់:", window.emis45SyncedClasses);
-
-      // ប្រសិនបើ Link 1 មានអនុគមន៍ update តារាង ឬផ្ទាំងសង្ខេប សូមហៅវានៅទីនេះ
+      renderEmis45SummaryTable();
       if (typeof window.renderDashboard === "function") {
         window.renderDashboard();
-      }
-      if (typeof showToast === "function") {
-        showToast("បានធ្វើបច្ចុប្បន្នភាពទិន្នន័យពី Link ទី២ រួចរាល់!");
       }
     }, (error) => {
       console.error("Firestore listen error on Link 1:", error);
     });
   }).catch(err => console.error("Auth error on Link 1:", err));
+</script>
 </script>
 </body>
 </html>
