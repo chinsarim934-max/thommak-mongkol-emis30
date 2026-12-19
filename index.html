@@ -16406,5 +16406,223 @@
     }, 800);
   });
 </script>
+  <!-- ផ្ទាំងបញ្ជីចំនួនថ្នាក់សរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link 2) -->
+<div id="emis45-classes-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-5xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-indigo-700 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-indigo-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        🏫 បញ្ជីចំនួនថ្នាក់សរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)
+      </h3>
+      <div class="flex items-center gap-2">
+        <button onclick="printClassesReport()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+          🖨️ បោះពុម្ព (A4)
+        </button>
+        <button onclick="document.getElementById('emis45-classes-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+          ✕ បិទ
+        </button>
+      </div>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <!-- កាតសង្ខេប -->
+      <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+        <div class="bg-indigo-50 border border-indigo-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ថ្នាក់សរុប</p>
+          <p id="cls-sum-total" class="text-xl font-extrabold text-indigo-900">8</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ថ្នាក់បាន Sync រួច</p>
+          <p id="cls-sum-synced" class="text-xl font-extrabold text-emerald-700">0</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">សិស្សសរុប (ស្រី)</p>
+          <p id="cls-sum-students" class="text-xl font-extrabold text-blue-900">0 (0)</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-indigo-800 text-white text-center">
+              <th class="border border-indigo-600 py-1.5 px-2 w-10">ល.រ</th>
+              <th class="border border-indigo-600 py-1.5 px-2">ឈ្មោះថ្នាក់</th>
+              <th class="border border-indigo-600 py-1.5 px-2">គ្រូបន្ទុកថ្នាក់</th>
+              <th class="border border-indigo-600 py-1.5 px-2">សិស្សសរុប</th>
+              <th class="border border-indigo-600 py-1.5 px-2">ស្រី</th>
+              <th class="border border-indigo-600 py-1.5 px-2">ប្រុស</th>
+              <th class="border border-indigo-600 py-1.5 px-2">ស្ថានភាពទិន្នន័យ</th>
+              <th class="border border-indigo-600 py-1.5 px-2">បើកថ្នាក់</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-classes-tbody">
+            <tr>
+              <td colspan="8" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                កំពុងរង់ចាំទិន្នន័យពី Link ទី២...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ALL_CLASSES_LIST = [
+    { id: "k_mid", label: "មត្តេយ្យមធ្យម" },
+    { id: "k_high", label: "មត្តេយ្យខ្ពស់" },
+    { id: "g1", label: "ថ្នាក់ទី១" },
+    { id: "g2", label: "ថ្នាក់ទី២" },
+    { id: "g3", label: "ថ្នាក់ទី៣" },
+    { id: "g4", label: "ថ្នាក់ទី៤" },
+    { id: "g5", label: "ថ្នាក់ទី៥" },
+    { id: "g6", label: "ថ្នាក់ទី៦" }
+  ];
+
+  window.renderClassesTable = function () {
+    const tbody = document.getElementById("emis45-classes-tbody");
+    if (!tbody) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    let syncedCount = 0;
+    let grandTotal = 0;
+    let grandFemale = 0;
+    let grandMale = 0;
+
+    const rowsHtml = ALL_CLASSES_LIST.map((cls, idx) => {
+      const cData = synced[cls.id];
+      const students = Array.isArray(cData?.students) ? cData.students : [];
+      const total = students.length;
+      const female = students.filter(s => s && s.gender === "ស្រី").length;
+      const male = total - female;
+      const teacher = cData?.settings?.teacher || cData?.settings?.teacherName || "-";
+      const hasData = Boolean(cData);
+
+      if (hasData) syncedCount++;
+      grandTotal += total;
+      grandFemale += female;
+      grandMale += male;
+
+      return `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-indigo-50/40'} text-center hover:bg-amber-50/60">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold">${idx + 1}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-indigo-950">${cls.label}</td>
+          <td class="border border-slate-300 py-1.5 px-2 text-slate-700 whitespace-nowrap">${teacher}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-blue-900">${total}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-rose-600">${female}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-emerald-700">${male}</td>
+          <td class="border border-slate-300 py-1.5 px-2">
+            ${hasData
+              ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ Sync រួច</span>'
+              : '<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">មិនទាន់មានទិន្នន័យ</span>'}
+          </td>
+          <td class="border border-slate-300 py-1.5 px-2">
+            <a href="https://chinsarim934-max.github.io/thommak-mongkol-emis45/?class=${cls.id}" class="inline-block px-2.5 py-0.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg">
+              បើក
+            </a>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.innerHTML = rowsHtml + `
+      <tr class="bg-indigo-100 font-extrabold text-center text-indigo-950">
+        <td colspan="3" class="border border-indigo-400 py-2 px-2 text-left">សរុបរួមទាំង ${ALL_CLASSES_LIST.length} ថ្នាក់</td>
+        <td class="border border-indigo-400 py-2 px-2">${grandTotal}</td>
+        <td class="border border-indigo-400 py-2 px-2 text-rose-700">${grandFemale}</td>
+        <td class="border border-indigo-400 py-2 px-2 text-emerald-800">${grandMale}</td>
+        <td colspan="2" class="border border-indigo-400 py-2 px-2 text-xs">Sync បាន ${syncedCount}/${ALL_CLASSES_LIST.length} ថ្នាក់</td>
+      </tr>
+    `;
+
+    document.getElementById("cls-sum-total").textContent = ALL_CLASSES_LIST.length;
+    document.getElementById("cls-sum-synced").textContent = `${syncedCount}/${ALL_CLASSES_LIST.length}`;
+    document.getElementById("cls-sum-students").textContent = `${grandTotal} (${grandFemale})`;
+  };
+
+  window.openClassesModal = function () {
+    const modal = document.getElementById("emis45-classes-modal");
+    if (!modal) return;
+    window.renderClassesTable();
+    modal.classList.remove("hidden");
+  };
+
+  window.printClassesReport = function () {
+    const content = document.getElementById("emis45-classes-tbody")?.innerHTML || "";
+    const totalCls = document.getElementById("cls-sum-total")?.textContent || "8";
+    const synced = document.getElementById("cls-sum-synced")?.textContent || "0/8";
+    const students = document.getElementById("cls-sum-students")?.textContent || "0 (0)";
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="km">
+      <head>
+        <meta charset="UTF-8">
+        <title>បញ្ជីចំនួនថ្នាក់សរុប - សាលាបឋមសិក្សា ធម្មមង្គល</title>
+        <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 portrait; margin: 12mm; }
+          body { font-family: 'Battambang', sans-serif; font-size: 11pt; color: #000; }
+          h2, h3 { font-family: 'Moul', cursive; margin: 4px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+          th, td { border: 1px solid #000; padding: 6px; }
+          th { background: #e0e7ff; }
+          .text-left { text-align: left; }
+          .text-center { text-align: center; }
+          a { color: #000; text-decoration: none; }
+        </style>
+      </head>
+      <body>
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h3>ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+        <div style="margin-top:8px;">
+          <strong>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកត្រាំកក់</strong><br>
+          <strong>សាលាបឋមសិក្សា ធម្មមង្គល</strong>
+        </div>
+        <h2 style="margin-top:12px;">បញ្ជីចំនួនថ្នាក់សរុបទាំង ${totalCls} ថ្នាក់</h2>
+        <p class="text-center">
+          ថ្នាក់បាន Sync៖ <strong>${synced}</strong> |
+          សិស្សសរុប (ស្រី)៖ <strong>${students}</strong>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>ល.រ</th>
+              <th>ឈ្មោះថ្នាក់</th>
+              <th>គ្រូបន្ទុកថ្នាក់</th>
+              <th>សិស្សសរុប</th>
+              <th>ស្រី</th>
+              <th>ប្រុស</th>
+              <th>ស្ថានភាពទិន្នន័យ</th>
+              <th>បើកថ្នាក់</th>
+            </tr>
+          </thead>
+          <tbody>${content}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+  };
+
+  // ភ្ជាប់ប៊ូតុង «ចំនួនថ្នាក់សរុប» ដោយស្វ័យប្រវត្តិ
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, a").forEach((el) => {
+        if (el.textContent && el.textContent.trim().includes("ចំនួនថ្នាក់សរុប")) {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openClassesModal();
+          }, true);
+        }
+      });
+    }, 800);
+  });
+</script>
 </body>
 </html>
