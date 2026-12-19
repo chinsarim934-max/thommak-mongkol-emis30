@@ -13240,5 +13240,57 @@
       window.__initFirebaseCloudSync();
     }
   </script>
+  <!-- Real-Time Listener: ទាញទិន្នន័យពី Link 2 (emis45_classes) មក Link 1 អូតូ -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDGzrfglM4nTim7OP6LN4nrDJKpgh5Te34",
+    authDomain: "thommangkol.firebaseapp.com",
+    projectId: "thommangkol",
+    storageBucket: "thommangkol.firebasestorage.app",
+    messagingSenderId: "34371044909",
+    appId: "1:34371044909:web:face5f4eca7e5d4b08daa4"
+  };
+
+  const schoolCode = "03130406021";
+  const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // បង្កើតកន្លែងផ្ទុកទិន្នន័យបណ្តោះអាសន្នពី Link 2 នៅលើ Link 1
+  window.emis45SyncedClasses = window.emis45SyncedClasses || {};
+
+  signInAnonymously(auth).then(() => {
+    const colRef = collection(db, "artifacts", "moeys-emis-thommamongkol-school27", "public", "data", "emis45_classes");
+
+    onSnapshot(colRef, (snapshot) => {
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data && data.schoolCode === schoolCode && data.classId && data.dataJson) {
+          try {
+            window.emis45SyncedClasses[data.classId] = JSON.parse(data.dataJson);
+          } catch (e) {
+            console.error("Parse error for class:", data.classId, e);
+          }
+        }
+      });
+
+      console.log("បានទាញទិន្នន័យពី Link 2 មក Link 1 រួចរាល់:", window.emis45SyncedClasses);
+
+      // ប្រសិនបើ Link 1 មានអនុគមន៍ update តារាង ឬផ្ទាំងសង្ខេប សូមហៅវានៅទីនេះ
+      if (typeof window.renderDashboard === "function") {
+        window.renderDashboard();
+      }
+      if (typeof showToast === "function") {
+        showToast("បានធ្វើបច្ចុប្បន្នភាពទិន្នន័យពី Link ទី២ រួចរាល់!");
+      }
+    }, (error) => {
+      console.error("Firestore listen error on Link 1:", error);
+    });
+  }).catch(err => console.error("Auth error on Link 1:", err));
+</script>
 </body>
 </html>
