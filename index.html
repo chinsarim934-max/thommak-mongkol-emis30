@@ -18706,5 +18706,293 @@
     }, 800);
   });
 </script>
+  <!-- ផ្ទាំងដំឡើងថ្នាក់សិស្សគ្រប់ថ្នាក់ (Auto-Promote ទាំង ៨ ថ្នាក់ ពី Link 2) -->
+<div id="emis45-auto-promote-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-emerald-700 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-emerald-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        🚀 ដំឡើងថ្នាក់សិស្សគ្រប់ថ្នាក់ (ទាំង ៨ ថ្នាក់)
+      </h3>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="executePromoteAllClasses()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+          ✅ បញ្ជាក់ដំឡើងថ្នាក់ទៅឆ្នាំថ្មី
+        </button>
+        <button onclick="printPromoteAllPreview()" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow">
+          🖨️ បោះពុម្ព (A4)
+        </button>
+        <button onclick="document.getElementById('emis45-auto-promote-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+          ✕ បិទ
+        </button>
+      </div>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <!-- ការណែនាំខ្លី -->
+      <div class="mb-3 p-2.5 bg-amber-50 border border-amber-300 rounded-xl text-xs sm:text-sm text-amber-950 font-bold">
+        ⚠️ ប្រព័ន្ធនឹងទាញសិស្សជាប់ (មធ្យមភាគ ≥ 5.00 ឬគូស «ឡើងថ្នាក់») ឡើងទៅថ្នាក់បន្ទាប់ដោយស្វ័យប្រវត្តិ ចំណែកសិស្សត្រួតថ្នាក់ (&lt; 5.00 ឬគូស «ត្រួតថ្នាក់») នឹងរក្សាទុកនៅថ្នាក់ដដែល។ សិស្សថ្នាក់ទី៦ ដែលជាប់នឹងត្រូវបង្ហាញជាបញ្ជី «បញ្ចប់បឋមសិក្សា»។
+      </div>
+
+      <!-- កាតសង្ខេប -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center">
+        <div class="bg-blue-50 border border-blue-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">សិស្សសរុបបច្ចុប្បន្ន</p>
+          <p id="ap-sum-total" class="text-xl font-extrabold text-blue-900">0</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ឡើងថ្នាក់សរុប</p>
+          <p id="ap-sum-promoted" class="text-xl font-extrabold text-emerald-700">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ត្រួតថ្នាក់សរុប</p>
+          <p id="ap-sum-retained" class="text-xl font-extrabold text-rose-600">0</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">បញ្ចប់ថ្នាក់ទី៦</p>
+          <p id="ap-sum-grad" class="text-xl font-extrabold text-amber-800">0</p>
+        </div>
+      </div>
+
+      <!-- តារាងមើលជាមុន -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-emerald-800 text-white text-center">
+              <th class="border border-emerald-600 py-1.5 px-2">ថ្នាក់បច្ចុប្បន្ន</th>
+              <th class="border border-emerald-600 py-1.5 px-2">សិស្សសរុប</th>
+              <th class="border border-emerald-600 py-1.5 px-2">ឡើងថ្នាក់ (ស្រី)</th>
+              <th class="border border-emerald-600 py-1.5 px-2">ត្រួតថ្នាក់ (ស្រី)</th>
+              <th class="border border-emerald-600 py-1.5 px-2">ឡើងទៅថ្នាក់ថ្មី</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-ap-tbody">
+            <tr>
+              <td colspan="5" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                មិនទាន់មានទិន្នន័យសិស្សពី Link ទី២ ទេ
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="ap-status-msg" class="mt-3 text-center text-xs sm:text-sm font-bold text-emerald-800"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const AP_ORDER = ["k_mid", "k_high", "g1", "g2", "g3", "g4", "g5", "g6"];
+  const AP_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+  const AP_NEXT = {
+    k_mid: "k_high",
+    k_high: "g1",
+    g1: "g2",
+    g2: "g3",
+    g3: "g4",
+    g4: "g5",
+    g5: "g6",
+    g6: "graduated"
+  };
+
+  function classifyPromotionStatus(s) {
+    const raw = s.annualAvg ?? s.yearlyAvg ?? s.finalAvg ?? s.yearAvg ?? s.average ?? s.avg ?? null;
+    const avg = raw !== null && raw !== undefined && raw !== "" ? parseFloat(raw) : null;
+    const flaggedRet = Boolean(s.isRetained) || s.status === "retained" || s.result === "ត្រួតថ្នាក់" || s.result === "ធ្លាក់";
+    const flaggedProm = Boolean(s.isPromoted) || s.status === "promoted" || s.result === "ឡើងថ្នាក់" || s.result === "ជាប់";
+    if (flaggedRet) return "retained";
+    if (flaggedProm) return "promoted";
+    if (avg !== null && !isNaN(avg)) return avg >= 5.0 ? "promoted" : "retained";
+    return "promoted"; // លំនាំដើមបើមិនទាន់បញ្ចូលពិន្ទុប្រចាំឆ្នាំ
+  }
+
+  window.renderAutoPromotePreview = function () {
+    const tbody = document.getElementById("emis45-ap-tbody");
+    if (!tbody) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    let gTotal = 0, gProm = 0, gRet = 0, gGrad = 0;
+
+    tbody.innerHTML = AP_ORDER.map((clsId, idx) => {
+      const students = Array.isArray(synced[clsId]?.students) ? synced[clsId].students : [];
+      const total = students.length;
+      let prom = 0, promF = 0, ret = 0, retF = 0;
+
+      students.forEach((s) => {
+        if (!s) return;
+        const st = classifyPromotionStatus(s);
+        if (st === "promoted") {
+          prom++;
+          if (s.gender === "ស្រី") promF++;
+        } else {
+          ret++;
+          if (s.gender === "ស្រី") retF++;
+        }
+      });
+
+      gTotal += total;
+      gProm += prom;
+      gRet += ret;
+      if (clsId === "g6") gGrad = prom;
+
+      const nextId = AP_NEXT[clsId];
+      const nextLabel = nextId === "graduated" ? "បញ្ចប់បឋមសិក្សា (ថ្នាក់ទី៧)" : AP_LABELS[nextId];
+
+      return `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-emerald-50/40'} text-center">
+          <td class="border border-slate-300 py-2 px-2 font-bold text-left text-emerald-950">${AP_LABELS[clsId]}</td>
+          <td class="border border-slate-300 py-2 px-2 font-bold text-blue-900">${total}</td>
+          <td class="border border-slate-300 py-2 px-2 font-bold text-emerald-700">${prom} (${promF})</td>
+          <td class="border border-slate-300 py-2 px-2 font-bold text-rose-600">${ret} (${retF})</td>
+          <td class="border border-slate-300 py-2 px-2 font-bold text-amber-800">${nextLabel}</td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("ap-sum-total").textContent = gTotal;
+    document.getElementById("ap-sum-promoted").textContent = gProm;
+    document.getElementById("ap-sum-retained").textContent = gRet;
+    document.getElementById("ap-sum-grad").textContent = gGrad;
+  };
+
+  window.executePromoteAllClasses = function () {
+    const statusEl = document.getElementById("ap-status-msg");
+    const ok = confirm("តើអ្នកពិតជាចង់បញ្ជាក់ការដំឡើងថ្នាក់សិស្សគ្រប់ទាំង ៨ ថ្នាក់មែនទេ? ប្រព័ន្ធនឹងទាញឯកសារបម្រុង JSON ទុកជាមុនដើម្បីសុវត្ថិភាពទិន្នន័យ។");
+    if (!ok) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    const nextYearData = {};
+    AP_ORDER.forEach(clsId => { nextYearData[clsId] = []; });
+    const graduatedList = [];
+
+    AP_ORDER.forEach((clsId) => {
+      const students = Array.isArray(synced[clsId]?.students) ? synced[clsId].students : [];
+      students.forEach((s) => {
+        if (!s) return;
+        const st = classifyPromotionStatus(s);
+        const clone = { ...s, prevClass: clsId, promotedAt: new Date().toISOString() };
+        if (st === "promoted") {
+          const target = AP_NEXT[clsId];
+          if (target === "graduated") graduatedList.push(clone);
+          else nextYearData[target].push(clone);
+        } else {
+          nextYearData[clsId].push(clone);
+        }
+      });
+    });
+
+    // រក្សាទុកទិន្នន័យថ្មីក្នុង localStorage និងទាញឯកសារបម្រុង JSON
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      nextYearClasses: nextYearData,
+      graduatedGrade6: graduatedList
+    };
+    localStorage.setItem("emis45_promoted_next_year", JSON.stringify(payload));
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `promoted_students_${new Date().getFullYear()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    if (statusEl) {
+      statusEl.textContent = "✅ បានបង្កើត និងទាញទុកបញ្ជីដំឡើងថ្នាក់គ្រប់ទាំង ៨ ថ្នាក់រួចរាល់! (រួមទាំងសិស្សបញ្ចប់ថ្នាក់ទី៦ ចំនួន " + graduatedList.length + " នាក់)";
+    }
+  };
+
+  window.openAutoPromoteModal = function () {
+    const modal = document.getElementById("emis45-auto-promote-modal");
+    if (!modal) return;
+    document.getElementById("ap-status-msg").textContent = "";
+    window.renderAutoPromotePreview();
+    modal.classList.remove("hidden");
+  };
+
+  window.printPromoteAllPreview = function () {
+    const content = document.getElementById("emis45-ap-tbody")?.innerHTML || "";
+    const total = document.getElementById("ap-sum-total")?.textContent || "0";
+    const prom = document.getElementById("ap-sum-promoted")?.textContent || "0";
+    const ret = document.getElementById("ap-sum-retained")?.textContent || "0";
+    const grad = document.getElementById("ap-sum-grad")?.textContent || "0";
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="km">
+      <head>
+        <meta charset="UTF-8">
+        <title>របាយការណ៍ដំឡើងថ្នាក់សិស្សគ្រប់ថ្នាក់ - សាលាបឋមសិក្សា ធម្មមង្គល</title>
+        <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 portrait; margin: 12mm; }
+          body { font-family: 'Battambang', sans-serif; font-size: 11pt; color: #000; }
+          h2, h3 { font-family: 'Moul', cursive; margin: 4px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+          th, td { border: 1px solid #000; padding: 6px; }
+          th { background: #d1fae5; }
+          .text-left { text-align: left; }
+          .text-center { text-align: center; }
+        </style>
+      </head>
+      <body>
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h3>ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+        <div style="margin-top:8px;">
+          <strong>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកត្រាំកក់</strong><br>
+          <strong>សាលាបឋមសិក្សា ធម្មមង្គល</strong>
+        </div>
+        <h2 style="margin-top:12px;">របាយការណ៍សង្ខេបដំឡើងថ្នាក់សិស្សគ្រប់ថ្នាក់</h2>
+        <p class="text-center">
+          សរុប៖ <strong>${total}</strong> នាក់ |
+          ឡើងថ្នាក់៖ <strong>${prom}</strong> នាក់ |
+          ត្រួតថ្នាក់៖ <strong>${ret}</strong> នាក់ |
+          បញ្ចប់ថ្នាក់ទី៦៖ <strong>${grad}</strong> នាក់
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>ថ្នាក់បច្ចុប្បន្ន</th>
+              <th>សិស្សសរុប</th>
+              <th>ឡើងថ្នាក់ (ស្រី)</th>
+              <th>ត្រួតថ្នាក់ (ស្រី)</th>
+              <th>ឡើងទៅថ្នាក់ថ្មី</th>
+            </tr>
+          </thead>
+          <tbody>${content}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+  };
+
+  // ភ្ជាប់ប៊ូតុង «ដំឡើងថ្នាក់សិស្សគ្រប់ថ្នាក់» ដោយស្វ័យប្រវត្តិ
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, a").forEach((el) => {
+        const txt = (el.textContent || "").replace(/\s+/g, "");
+        if (txt.includes("ដំឡើងថ្នាក់សិស្ស") || txt.includes("ដំឡើងថ្នាក់គ្រប់ថ្នាក់")) {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openAutoPromoteModal();
+          }, true);
+        }
+      });
+    }, 800);
+  });
+</script>
 </body>
 </html>
