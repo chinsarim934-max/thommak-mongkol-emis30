@@ -15181,5 +15181,250 @@
     }, 800);
   });
 </script>
+  <!-- ផ្ទាំងរបាយការណ៍សូចនាករ PRI សរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link 2) -->
+<div id="emis45-pri-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-lime-700 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-lime-800 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        📊 របាយការណ៍សូចនាករ PRI សរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)
+      </h3>
+      <div class="flex items-center gap-2">
+        <button onclick="printPriReport()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+          🖨️ បោះពុម្ព (A4)
+        </button>
+        <button onclick="document.getElementById('emis45-pri-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+          ✕ បិទ
+        </button>
+      </div>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <!-- កាតសង្ខេបសូចនាករ PRI -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center">
+        <div class="bg-lime-50 border border-lime-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">សិស្សសរុប (ស្រី)</p>
+          <p id="pri-sum-total" class="text-xl font-extrabold text-lime-900">0 (0)</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">អត្រាជាប់/ឡើងថ្នាក់</p>
+          <p id="pri-sum-passrate" class="text-xl font-extrabold text-emerald-700">0%</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">អត្រាត្រួតថ្នាក់</p>
+          <p id="pri-sum-reperate" class="text-xl font-extrabold text-rose-600">0%</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">សិស្សរៀនយឺត (&lt; 5.00)</p>
+          <p id="pri-sum-slow" class="text-xl font-extrabold text-amber-800">0</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-lime-900 text-white text-center">
+              <th class="border border-lime-700 py-1.5 px-2">ថ្នាក់ទី</th>
+              <th class="border border-lime-700 py-1.5 px-2">សរុប</th>
+              <th class="border border-lime-700 py-1.5 px-2">ស្រី</th>
+              <th class="border border-lime-700 py-1.5 px-2">ប្រុស</th>
+              <th class="border border-lime-700 py-1.5 px-2">ពិការ</th>
+              <th class="border border-lime-700 py-1.5 px-2">ក្រីក្រ</th>
+              <th class="border border-lime-700 py-1.5 px-2">រៀនយឺត</th>
+              <th class="border border-lime-700 py-1.5 px-2">ឡើងថ្នាក់</th>
+              <th class="border border-lime-700 py-1.5 px-2">ត្រួតថ្នាក់</th>
+              <th class="border border-lime-700 py-1.5 px-2">អត្រាឡើង (%)</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-pri-tbody">
+            <tr>
+              <td colspan="10" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                មិនទាន់មានទិន្នន័យ PRI ពី Link ទី២ ទេ
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PRI_CLASS_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+
+  function getPriAvg(s) {
+    const raw = s.annualAvg ?? s.yearlyAvg ?? s.finalAvg ?? s.yearAvg ?? s.average ?? s.avg ?? null;
+    if (raw === null || raw === undefined || raw === "") return null;
+    const n = parseFloat(raw);
+    return isNaN(n) ? null : n;
+  }
+
+  window.renderPriTable = function () {
+    const tbody = document.getElementById("emis45-pri-tbody");
+    if (!tbody) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    let gTotal = 0, gFemale = 0, gMale = 0, gDisabled = 0, gPoor = 0, gSlow = 0, gPass = 0, gRet = 0;
+
+    const rows = Object.keys(PRI_CLASS_LABELS).map((clsId, idx) => {
+      const students = Array.isArray(synced[clsId]?.students) ? synced[clsId].students : [];
+      const total = students.length;
+      const female = students.filter(s => s && s.gender === "ស្រី").length;
+      const male = total - female;
+      const disabled = students.filter(s => s && Boolean(s.isDisabled)).length;
+      const poor = students.filter(s => s && Boolean(s.isPoor)).length;
+
+      let slow = 0, pass = 0, ret = 0;
+      students.forEach(s => {
+        if (!s) return;
+        const avg = getPriAvg(s);
+        const flaggedSlow = Boolean(s.isSlow || s.isSlowLearner);
+        const flaggedPass = Boolean(s.isPromoted) || s.status === "promoted" || s.result === "ឡើងថ្នាក់" || s.result === "ជាប់";
+        const flaggedRet = Boolean(s.isRetained) || s.status === "retained" || s.result === "ត្រួតថ្នាក់" || s.result === "ធ្លាក់";
+
+        if (flaggedSlow || (avg !== null && avg < 5.0)) slow++;
+        if (flaggedRet || (!flaggedPass && avg !== null && avg < 5.0)) ret++;
+        else if (flaggedPass || (avg !== null && avg >= 5.0)) pass++;
+      });
+
+      const passPct = total > 0 ? ((pass / total) * 100).toFixed(1) + "%" : "0.0%";
+
+      gTotal += total; gFemale += female; gMale += male;
+      gDisabled += disabled; gPoor += poor; gSlow += slow; gPass += pass; gRet += ret;
+
+      return `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-lime-50/40'} text-center hover:bg-amber-50/60">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-lime-950">${PRI_CLASS_LABELS[clsId]}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-blue-900">${total}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-rose-600">${female}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-emerald-700">${male}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-purple-700">${disabled}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-amber-700">${poor}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-orange-700">${slow}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-emerald-800">${pass}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-rose-700">${ret}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-extrabold text-lime-900">${passPct}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const grandPassPct = gTotal > 0 ? ((gPass / gTotal) * 100).toFixed(1) + "%" : "0.0%";
+    const grandRetPct = gTotal > 0 ? ((gRet / gTotal) * 100).toFixed(1) + "%" : "0.0%";
+
+    tbody.innerHTML = rows + `
+      <tr class="bg-lime-100 font-extrabold text-center text-lime-950">
+        <td class="border border-lime-500 py-2 px-2 text-left">សរុបរួមទាំង ៨ ថ្នាក់</td>
+        <td class="border border-lime-500 py-2 px-2">${gTotal}</td>
+        <td class="border border-lime-500 py-2 px-2 text-rose-700">${gFemale}</td>
+        <td class="border border-lime-500 py-2 px-2 text-emerald-800">${gMale}</td>
+        <td class="border border-lime-500 py-2 px-2 text-purple-800">${gDisabled}</td>
+        <td class="border border-lime-500 py-2 px-2 text-amber-800">${gPoor}</td>
+        <td class="border border-lime-500 py-2 px-2 text-orange-800">${gSlow}</td>
+        <td class="border border-lime-500 py-2 px-2 text-emerald-800">${gPass}</td>
+        <td class="border border-lime-500 py-2 px-2 text-rose-800">${gRet}</td>
+        <td class="border border-lime-500 py-2 px-2">${grandPassPct}</td>
+      </tr>
+    `;
+
+    document.getElementById("pri-sum-total").textContent = `${gTotal} (${gFemale})`;
+    document.getElementById("pri-sum-passrate").textContent = grandPassPct;
+    document.getElementById("pri-sum-reperate").textContent = grandRetPct;
+    document.getElementById("pri-sum-slow").textContent = gSlow;
+  };
+
+  window.openPriModal = function () {
+    const modal = document.getElementById("emis45-pri-modal");
+    if (!modal) return;
+    window.renderPriTable();
+    modal.classList.remove("hidden");
+  };
+
+  window.printPriReport = function () {
+    const content = document.getElementById("emis45-pri-tbody")?.innerHTML || "";
+    const total = document.getElementById("pri-sum-total")?.textContent || "0 (0)";
+    const passRate = document.getElementById("pri-sum-passrate")?.textContent || "0%";
+    const repRate = document.getElementById("pri-sum-reperate")?.textContent || "0%";
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="km">
+      <head>
+        <meta charset="UTF-8">
+        <title>របាយការណ៍សូចនាករ PRI - សាលាបឋមសិក្សា ធម្មមង្គល</title>
+        <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 landscape; margin: 10mm; }
+          body { font-family: 'Battambang', sans-serif; font-size: 10.5pt; color: #000; }
+          h2, h3 { font-family: 'Moul', cursive; margin: 4px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          th, td { border: 1px solid #000; padding: 5px; }
+          th { background: #ecfccb; }
+          .text-left { text-align: left; }
+          .text-center { text-align: center; }
+        </style>
+      </head>
+      <body>
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h3>ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+        <div style="margin-top:6px;">
+          <strong>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកត្រាំកក់</strong><br>
+          <strong>សាលាបឋមសិក្សា ធម្មមង្គល</strong>
+        </div>
+        <h2 style="margin-top:10px;">របាយការណ៍សូចនាករ PRI សរុបទាំង ៨ ថ្នាក់</h2>
+        <p class="text-center">
+          សិស្សសរុប (ស្រី)៖ <strong>${total}</strong> |
+          អត្រាឡើងថ្នាក់៖ <strong>${passRate}</strong> |
+          អត្រាត្រួតថ្នាក់៖ <strong>${repRate}</strong>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>ថ្នាក់ទី</th>
+              <th>សរុប</th>
+              <th>ស្រី</th>
+              <th>ប្រុស</th>
+              <th>ពិការ</th>
+              <th>ក្រីក្រ</th>
+              <th>រៀនយឺត</th>
+              <th>ឡើងថ្នាក់</th>
+              <th>ត្រួតថ្នាក់</th>
+              <th>អត្រាឡើង (%)</th>
+            </tr>
+          </thead>
+          <tbody>${content}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+  };
+
+  // ភ្ជាប់ប៊ូតុង «PRI» ដោយស្វ័យប្រវត្តិ
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, a").forEach((el) => {
+        if (el.textContent && el.textContent.trim() === "PRI") {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openPriModal();
+          }, true);
+        }
+      });
+    }, 800);
+  });
+</script>
 </body>
 </html>
