@@ -16624,5 +16624,292 @@
     }, 800);
   });
 </script>
+  <!-- ផ្ទាំងស្រង់អវត្តមានគ្រូប្រចាំខែទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link 2) -->
+<div id="emis45-teacher-att-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-purple-700 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-purple-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        📋 តារាងស្រង់អវត្តមានគ្រូប្រចាំខែទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)
+      </h3>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="tatt-month-select" onchange="renderTeacherAttendanceTable()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-purple-950 border border-purple-300">
+          <option value="all">គ្រប់ខែ / ទិន្នន័យចុងក្រោយ</option>
+          <option value="វិច្ឆិកា">វិច្ឆិកា</option>
+          <option value="ធ្នូ">ធ្នូ</option>
+          <option value="មករា">មករា</option>
+          <option value="កុម្ភៈ">កុម្ភៈ</option>
+          <option value="មីនា">មីនា</option>
+          <option value="មេសា">មេសា</option>
+          <option value="ឧសភា">ឧសភា</option>
+          <option value="មិថុនា">មិថុនា</option>
+          <option value="កក្កដា">កក្កដា</option>
+          <option value="សីហា">សីហា</option>
+          <option value="កញ្ញា">កញ្ញា</option>
+          <option value="តុលា">តុលា</option>
+        </select>
+        <button onclick="printTeacherAttendanceReport()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+          🖨️ បោះពុម្ព (A4)
+        </button>
+        <button onclick="document.getElementById('emis45-teacher-att-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+          ✕ បិទ
+        </button>
+      </div>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <!-- កាតសង្ខេប -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center">
+        <div class="bg-purple-50 border border-purple-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">គ្រូសរុប</p>
+          <p id="tatt-sum-total" class="text-xl font-extrabold text-purple-900">0</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">មានច្បាប់ (ដង/ថ្ងៃ)</p>
+          <p id="tatt-sum-excused" class="text-xl font-extrabold text-amber-700">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ឥតច្បាប់ (ដង/ថ្ងៃ)</p>
+          <p id="tatt-sum-unexcused" class="text-xl font-extrabold text-rose-600">0</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">វត្តមានពេញ ១០០%</p>
+          <p id="tatt-sum-full" class="text-xl font-extrabold text-emerald-700">0</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-purple-800 text-white text-center">
+              <th class="border border-purple-600 py-1.5 px-2 w-10">ល.រ</th>
+              <th class="border border-purple-600 py-1.5 px-2">គោត្តនាម និងនាម</th>
+              <th class="border border-purple-600 py-1.5 px-2 w-16">ភេទ</th>
+              <th class="border border-purple-600 py-1.5 px-2">ថ្នាក់ទទួលបន្ទុក</th>
+              <th class="border border-purple-600 py-1.5 px-2">មានច្បាប់ (P)</th>
+              <th class="border border-purple-600 py-1.5 px-2">ឥតច្បាប់ (A)</th>
+              <th class="border border-purple-600 py-1.5 px-2">សរុបអវត្តមាន</th>
+              <th class="border border-purple-600 py-1.5 px-2">កំណត់សម្គាល់</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-tatt-tbody">
+            <tr>
+              <td colspan="8" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                មិនទាន់មានទិន្នន័យអវត្តមានគ្រូពី Link ទី២ ទេ
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TATT_CLASS_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+
+  function getTeacherMonthAttendance(cData, monthKey) {
+    const attStore = cData?.teacherAttendance || cData?.settings?.teacherAttendance || {};
+    if (monthKey !== "all" && attStore[monthKey]) {
+      const m = attStore[monthKey];
+      return {
+        excused: parseInt(m.excused ?? m.p ?? m.permission ?? 0, 10) || 0,
+        unexcused: parseInt(m.unexcused ?? m.a ?? m.absent ?? 0, 10) || 0,
+        note: m.note || m.reason || "-"
+      };
+    }
+
+    // បើជ្រើស "គ្រប់ខែ" ឬមិនទាន់មានទម្រង់តាមខែ ព្យាយាមបូកសរុបពីគ្រប់ខែ
+    let excused = 0, unexcused = 0;
+    let notes = [];
+    if (typeof attStore === "object" && attStore !== null) {
+      Object.values(attStore).forEach(entry => {
+        if (entry && typeof entry === "object") {
+          excused += parseInt(entry.excused ?? entry.p ?? entry.permission ?? 0, 10) || 0;
+          unexcused += parseInt(entry.unexcused ?? entry.a ?? entry.absent ?? 0, 10) || 0;
+          if (entry.note || entry.reason) notes.push(entry.note || entry.reason);
+        }
+      });
+    }
+    return {
+      excused,
+      unexcused,
+      note: notes.length > 0 ? notes.join(", ") : "-"
+    };
+  }
+
+  window.renderTeacherAttendanceTable = function () {
+    const tbody = document.getElementById("emis45-tatt-tbody");
+    const monthKey = document.getElementById("tatt-month-select")?.value || "all";
+    if (!tbody) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    const list = [];
+    let gExcused = 0, gUnexcused = 0, gFull = 0;
+
+    Object.keys(TATT_CLASS_LABELS).forEach((clsId) => {
+      const cData = synced[clsId];
+      if (!cData) return;
+
+      const s = cData.settings || {};
+      const name = (s.teacher || s.teacherName || cData.teacherName || "").toString().trim();
+      if (!name) return;
+
+      let gender = (s.teacherGender || s.gender || "").toString().trim();
+      if (!gender) {
+        if (name.includes("អ្នកគ្រូ") || name.includes("ស្រី")) gender = "ស្រី";
+        else if (name.includes("លោកគ្រូ") || name.includes("ប្រុស")) gender = "ប្រុស";
+        else gender = "-";
+      }
+
+      const { excused, unexcused, note } = getTeacherMonthAttendance(cData, monthKey);
+      const totalAbs = excused + unexcused;
+      if (totalAbs === 0) gFull++;
+      gExcused += excused;
+      gUnexcused += unexcused;
+
+      list.push({
+        name,
+        gender,
+        className: TATT_CLASS_LABELS[clsId] || clsId,
+        excused,
+        unexcused,
+        totalAbs,
+        note: totalAbs === 0 && note === "-" ? "វត្តមានពេញ" : note
+      });
+    });
+
+    document.getElementById("tatt-sum-total").textContent = list.length;
+    document.getElementById("tatt-sum-excused").textContent = gExcused;
+    document.getElementById("tatt-sum-unexcused").textContent = gUnexcused;
+    document.getElementById("tatt-sum-full").textContent = gFull;
+
+    if (list.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+            មិនទាន់មានទិន្នន័យគ្រូ និងអវត្តមានគ្រូពី Link ទី២ ទេ
+          </td>
+        </tr>`;
+    } else {
+      const rows = list.map((t, i) => `
+        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-purple-50/40'} text-center hover:bg-amber-50/60">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold">${i + 1}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-blue-950">${t.name}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold ${t.gender === 'ស្រី' ? 'text-rose-600' : (t.gender === 'ប្រុស' ? 'text-blue-700' : 'text-slate-500')}">${t.gender}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-purple-900">${t.className}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-amber-700">${t.excused}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-rose-600">${t.unexcused}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-extrabold ${t.totalAbs > 0 ? 'text-rose-700' : 'text-emerald-700'}">${t.totalAbs}</td>
+          <td class="border border-slate-300 py-1.5 px-2 text-left text-slate-700">${t.note}</td>
+        </tr>
+      `).join("");
+
+      tbody.innerHTML = rows + `
+        <tr class="bg-purple-100 font-extrabold text-center text-purple-950">
+          <td colspan="4" class="border border-purple-400 py-2 px-2 text-left">សរុបរួមទាំងអស់</td>
+          <td class="border border-purple-400 py-2 px-2 text-amber-800">${gExcused}</td>
+          <td class="border border-purple-400 py-2 px-2 text-rose-800">${gUnexcused}</td>
+          <td class="border border-purple-400 py-2 px-2">${gExcused + gUnexcused}</td>
+          <td class="border border-purple-400 py-2 px-2 text-xs">វត្តមានពេញ៖ ${gFull} នាក់</td>
+        </tr>
+      `;
+    }
+  };
+
+  window.openTeacherAttendanceModal = function () {
+    const modal = document.getElementById("emis45-teacher-att-modal");
+    if (!modal) return;
+    window.renderTeacherAttendanceTable();
+    modal.classList.remove("hidden");
+  };
+
+  window.printTeacherAttendanceReport = function () {
+    const content = document.getElementById("emis45-tatt-tbody")?.innerHTML || "";
+    const monthSel = document.getElementById("tatt-month-select")?.value || "all";
+    const monthLabel = monthSel === "all" ? "ទិន្នន័យចុងក្រោយ" : `ខែ${monthSel}`;
+    const total = document.getElementById("tatt-sum-total")?.textContent || "0";
+    const excused = document.getElementById("tatt-sum-excused")?.textContent || "0";
+    const unexcused = document.getElementById("tatt-sum-unexcused")?.textContent || "0";
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="km">
+      <head>
+        <meta charset="UTF-8">
+        <title>ស្រង់អវត្តមានគ្រូប្រចាំខែ - សាលាបឋមសិក្សា ធម្មមង្គល</title>
+        <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 landscape; margin: 10mm; }
+          body { font-family: 'Battambang', sans-serif; font-size: 10.5pt; color: #000; }
+          h2, h3 { font-family: 'Moul', cursive; margin: 4px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          th, td { border: 1px solid #000; padding: 5px; }
+          th { background: #f3e8ff; }
+          .text-left { text-align: left; }
+          .text-center { text-align: center; }
+        </style>
+      </head>
+      <body>
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h3>ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+        <div style="margin-top:6px;">
+          <strong>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកត្រាំកក់</strong><br>
+          <strong>សាលាបឋមសិក្សា ធម្មមង្គល</strong>
+        </div>
+        <h2 style="margin-top:10px;">តារាងស្រង់អវត្តមានគ្រូប្រចាំខែ (${monthLabel})</h2>
+        <p class="text-center">
+          គ្រូសរុប៖ <strong>${total}</strong> នាក់ |
+          មានច្បាប់៖ <strong>${excused}</strong> |
+          ឥតច្បាប់៖ <strong>${unexcused}</strong>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>ល.រ</th>
+              <th>គោត្តនាម និងនាម</th>
+              <th>ភេទ</th>
+              <th>ថ្នាក់ទទួលបន្ទុក</th>
+              <th>មានច្បាប់ (P)</th>
+              <th>ឥតច្បាប់ (A)</th>
+              <th>សរុបអវត្តមាន</th>
+              <th>កំណត់សម្គាល់</th>
+            </tr>
+          </thead>
+          <tbody>${content}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+  };
+
+  // ភ្ជាប់ប៊ូតុង «ស្រង់អវត្តមានគ្រូប្រចាំខែ» ដោយស្វ័យប្រវត្តិ
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, a").forEach((el) => {
+        if (el.textContent && el.textContent.trim().includes("ស្រង់អវត្តមានគ្រូប្រចាំខែ")) {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openTeacherAttendanceModal();
+          }, true);
+        }
+      });
+    }, 800);
+  });
+</script>
 </body>
 </html>
