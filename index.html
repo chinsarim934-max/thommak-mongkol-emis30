@@ -1,1 +1,606 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កម្មវិធីគ្រប់គ្រងទិន្នន័យសាលារៀន — បឋមសិក្សា ធម្មមង្គល</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Siemreap', 'Khmer OS Siemreap', sans-serif;
+      background: linear-gradient(180deg, #073073 0%, #0a429c 55%, #06275c 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-moul { font-family: 'Moul', 'Khmer OS Moul Light', serif; }
 
+    /* Glossy 3D Pill Buttons */
+    .glossy-btn {
+      position: relative;
+      border-radius: 9999px;
+      font-family: 'Moul', 'Khmer OS Moul Light', serif;
+      font-size: 0.85rem;
+      padding: 0.65rem 1.2rem;
+      border: 2px solid rgba(255,255,255,0.65);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 2px 3px rgba(255,255,255,0.55);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .glossy-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .glossy-btn:active { transform: translateY(1px); }
+
+    .btn-silver { background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%); color: #0a429c; text-shadow: none; }
+    .btn-green  { background: linear-gradient(180deg, #4ade80 0%, #16a34a 52%, #14532d 100%); color: #fff; }
+    .btn-purple { background: linear-gradient(180deg, #c084fc 0%, #7e22ce 52%, #4c1d95 100%); color: #fff; }
+    .btn-blue   { background: linear-gradient(180deg, #60a5fa 0%, #1d4ed8 52%, #1e3a8a 100%); color: #fff; }
+    .btn-cyan   { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 52%, #075985 100%); color: #fff; }
+    .btn-orange { background: linear-gradient(180deg, #fb923c 0%, #ea580c 52%, #9a3412 100%); color: #fff; }
+    .btn-yellow { background: linear-gradient(180deg, #fde047 0%, #eab308 52%, #a16207 100%); color: #1e293b; text-shadow: none; }
+    .btn-red    { background: linear-gradient(180deg, #f87171 0%, #dc2626 52%, #7f1d1d 100%); color: #fff; }
+    .btn-pink   { background: linear-gradient(180deg, #f472b6 0%, #db2777 52%, #831843 100%); color: #fff; }
+    .btn-maroon { background: linear-gradient(180deg, #e11d48 0%, #881337 52%, #4c0519 100%); color: #fff; }
+    .btn-lime   { background: linear-gradient(180deg, #a3e635 0%, #65a30d 52%, #365314 100%); color: #fff; }
+    .btn-gray   { background: linear-gradient(180deg, #94a3b8 0%, #475569 52%, #1e293b 100%); color: #fff; }
+
+    /* Marquee footer */
+    .marquee-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      background: #041b44;
+      border-top: 2px solid #facc15;
+      color: #fde047;
+      font-weight: bold;
+      padding: 0.45rem 0;
+    }
+    .marquee-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 22s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Main Frame -->
+  <div class="flex-1 max-w-[1400px] w-full mx-auto p-2 md:p-3 space-y-3">
+
+    <!-- Top Status Bar -->
+    <div class="bg-[#0b3375] border-2 border-[#38bdf8] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm text-white shadow-lg">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="auto-cloud-status" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-300 text-amber-200 font-bold">
+          🟡 កំពុងភ្ជាប់ Cloud Auto-Sync...
+        </span>
+        <span class="px-3 py-1 rounded-full bg-slate-900/50 border border-slate-500 font-bold">
+          កូដសាលា : 03130406021
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 font-bold">
+        <span id="lbl-date" class="px-3 py-1 rounded-lg bg-blue-900/80 border border-emerald-400 text-emerald-300">ថ្ងៃ : --/--/----</span>
+        <span id="lbl-month" class="px-3 py-1 rounded-lg bg-blue-900/80 border border-cyan-400 text-cyan-300">ខែ : --</span>
+        <span id="lbl-year" class="px-3 py-1 rounded-lg bg-blue-900/80 border border-purple-400 text-purple-200">ឆ្នាំ : ២០២៦ (២០២៦ ~ ២០២៧)</span>
+      </div>
+    </div>
+
+    <!-- Date & Quick Action Bar -->
+    <div class="bg-[#07265c] border border-sky-400/60 rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 no-print">
+      <input id="date-picker" type="date" value="2026-12-08" onchange="updateDateLabels()" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-bold text-sm border-2 border-slate-300" />
+      <button onclick="shiftDate(1)" class="glossy-btn btn-yellow !text-xs !py-1.5 !px-3">ថ្ងៃថ្មីបន្ទាប់</button>
+      <button onclick="shiftMonth(1)" class="glossy-btn btn-cyan !text-xs !py-1.5 !px-3">ខែថ្មីបន្ទាប់</button>
+      <button onclick="shiftYear(1)" class="glossy-btn btn-purple !text-xs !py-1.5 !px-3">ឆ្នាំថ្មីបន្ទាប់</button>
+      <button onclick="forceRefresh()" class="glossy-btn btn-green !text-xs !py-1.5 !px-3">Sync</button>
+      <button onclick="openModal('cloud')" class="glossy-btn btn-cyan !text-xs !py-1.5 !px-3">Cloud</button>
+      <button onclick="openModal('plp')" class="glossy-btn btn-orange !text-xs !py-1.5 !px-3">PLP</button>
+    </div>
+
+    <!-- School Title Banner Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+      <!-- Left 3 Buttons -->
+      <div class="lg:col-span-3 flex flex-col justify-between gap-2">
+        <button onclick="openModal('principal')" class="glossy-btn btn-silver w-full">ព័ត៌មាននាយិកា</button>
+        <button onclick="openModal('slow')" class="glossy-btn btn-green w-full">សិស្សរៀនយឺតតាមខែសរុប</button>
+        <button onclick="openModal('disabled')" class="glossy-btn btn-purple w-full">សិស្សពិការសរុប</button>
+      </div>
+
+      <!-- Center Title Box -->
+      <div class="lg:col-span-6 flex flex-col justify-between gap-2">
+        <div class="bg-white rounded-2xl border-4 border-sky-200 shadow-xl px-4 py-3 flex items-center justify-between gap-3">
+          <div class="w-12 h-12 rounded-full bg-blue-800 border-4 border-yellow-400 flex items-center justify-center text-yellow-300 text-2xl shrink-0">★</div>
+          <div class="text-center flex-1">
+            <h1 class="font-moul text-lg md:text-2xl text-slate-900">កម្មវិធីគ្រប់គ្រងទិន្នន័យសាលារៀន</h1>
+            <p class="font-moul text-xs md:text-sm text-rose-700 mt-1">សម្រាប់បឋមសិក្សា ធម្មមង្គល</p>
+            <p class="font-moul text-xs md:text-sm text-emerald-700 mt-0.5">នាយិកាសាលា៖ មែ ណារី</p>
+          </div>
+          <div class="w-12 h-12 rounded-full bg-blue-800 border-4 border-yellow-400 flex items-center justify-center text-yellow-300 text-2xl shrink-0">★</div>
+        </div>
+        <button onclick="openModal('bmi')" class="glossy-btn btn-silver w-full">វាស់កម្ពស់ និងទម្ងន់សរុប</button>
+      </div>
+
+      <!-- Right 3 Buttons -->
+      <div class="lg:col-span-3 flex flex-col justify-between gap-2">
+        <button onclick="openModal('pri')" class="glossy-btn btn-lime w-full">PRI</button>
+        <button onclick="openModal('monthly_report')" class="glossy-btn btn-silver w-full">របាយការណ៍ប្រចាំខែសរុប</button>
+        <button onclick="openModal('poor')" class="glossy-btn btn-cyan w-full">សិស្សក្រីក្រសរុប</button>
+      </div>
+    </div>
+
+    <!-- Red Center Section (Principal Card + Summary Actions) -->
+    <div class="bg-gradient-to-b from-[#990000] to-[#660000] border-2 border-yellow-400 rounded-2xl p-3 md:p-4 shadow-2xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <!-- Left 5 Buttons -->
+        <div class="lg:col-span-4 flex flex-col gap-2">
+          <button onclick="openModal('teachers')" class="glossy-btn btn-blue w-full">ចំនួនគ្រូសរុប (<span id="btn-teacher-count">8</span>)</button>
+          <button onclick="openModal('classes')" class="glossy-btn btn-blue w-full">ចំនួនថ្នាក់សរុប (<span id="btn-class-count">8</span>)</button>
+          <button onclick="openModal('teacher_att_m')" class="glossy-btn btn-purple w-full">ស្រង់អវត្តមានគ្រូប្រចាំខែ</button>
+          <button onclick="openModal('avg_month')" class="glossy-btn btn-cyan w-full">មធ្យមភាគ ប្រចាំខែសរុប</button>
+          <button onclick="openModal('teacher_att_y')" class="glossy-btn btn-purple w-full">ស្រង់អវត្តមានគ្រូប្រចាំឆ្នាំ</button>
+        </div>
+
+        <!-- Center Principal Avatar Card -->
+        <div class="lg:col-span-4 flex justify-center">
+          <div class="bg-white rounded-2xl border-4 border-yellow-400 shadow-2xl p-4 w-full max-w-[230px] text-center">
+            <div class="w-28 h-28 mx-auto rounded-xl border-2 border-slate-300 bg-sky-50 flex items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 100 100" class="w-24 h-24">
+                <circle cx="50" cy="34" r="18" fill="#fed7aa" stroke="#334155" stroke-width="2.5"/>
+                <path d="M22 88 C22 62, 78 62, 78 88 Z" fill="#0284c7" stroke="#1e293b" stroke-width="2.5"/>
+                <polygon points="50,62 45,76 50,82 55,76" fill="#ffffff"/>
+                <circle cx="44" cy="32" r="2.2" fill="#1e293b"/>
+                <circle cx="56" cy="32" r="2.2" fill="#1e293b"/>
+                <path d="M44 41 Q50 46 56 41" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                <path d="M32 30 Q50 12 68 30 Q62 18 50 18 Q38 18 32 30 Z" fill="#1e293b"/>
+              </svg>
+            </div>
+            <div class="font-moul text-sm text-slate-900 mt-3">នាយិកា៖ មែ ណារី</div>
+            <div class="mt-2 px-3 py-1 rounded-full bg-emerald-700 text-white text-xs font-bold">
+              នាយិកាសាលា ធម្មមង្គល
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Buttons -->
+        <div class="lg:col-span-4 flex flex-col gap-2">
+          <button onclick="openModal('students')" class="glossy-btn btn-orange w-full">ចំនួនសិស្សសរុប (<span id="btn-student-count">0</span>)</button>
+          <button onclick="openModal('avg_sem')" class="glossy-btn btn-orange w-full">មធ្យមភាគ ប្រចាំឆមាសសរុប</button>
+          <button onclick="openModal('avg_year')" class="glossy-btn btn-blue w-full">មធ្យមភាគសរុបប្រចាំឆ្នាំសិក្សា</button>
+          <button onclick="openModal('teacher_att_sem')" class="glossy-btn btn-purple w-full">ស្រង់អវត្តមានគ្រូប្រចាំឆមាស</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle 5 Yellow/Green/Blue Buttons -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-2 no-print">
+      <button onclick="openModal('promoted')" class="glossy-btn btn-yellow !text-xs">បញ្ជីសិស្សឡើងថ្នាក់សរុប</button>
+      <button onclick="openModal('village')" class="glossy-btn btn-yellow !text-xs">បញ្ជីសិស្សតាមភូមិសរុប</button>
+      <button onclick="openModal('score_sem')" class="glossy-btn btn-green !text-xs">រាប់ពិន្ទុឆមាសសរុប</button>
+      <button onclick="openModal('score_year')" class="glossy-btn btn-cyan !text-xs">រាប់ពិន្ទុឆ្នាំសរុប</button>
+      <button onclick="openModal('retained')" class="glossy-btn btn-yellow !text-xs col-span-2 md:col-span-1">បញ្ជីសិស្សត្រួតថ្នាក់សរុប</button>
+    </div>
+
+    <!-- 8 Class Buttons Row -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 no-print">
+      <button onclick="openClassModal('k_mid')"  class="glossy-btn btn-green !text-xs !px-2">ថ្នាក់មត្តេយ្យមធ្យម</button>
+      <button onclick="openClassModal('k_high')" class="glossy-btn btn-purple !text-xs !px-2">ថ្នាក់មត្តេយ្យខ្ពស់</button>
+      <button onclick="openClassModal('g1')"     class="glossy-btn btn-blue !text-xs !px-2">ថ្នាក់ទី១</button>
+      <button onclick="openClassModal('g2')"     class="glossy-btn btn-red !text-xs !px-2">ថ្នាក់ទី២</button>
+      <button onclick="openClassModal('g3')"     class="glossy-btn btn-pink !text-xs !px-2">ថ្នាក់ទី៣</button>
+      <button onclick="openClassModal('g4')"     class="glossy-btn btn-yellow !text-xs !px-2">ថ្នាក់ទី៤</button>
+      <button onclick="openClassModal('g5')"     class="glossy-btn btn-maroon !text-xs !px-2">ថ្នាក់ទី៥</button>
+      <button onclick="openClassModal('g6')"     class="glossy-btn btn-gray !text-xs !px-2">ថ្នាក់ទី៦</button>
+    </div>
+
+    <!-- Lower Workspace: Left Sidebar + Right Dynamic View -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+      <!-- Left Utility Sidebar -->
+      <div class="lg:col-span-2 bg-white rounded-2xl border-2 border-slate-300 shadow-xl p-2.5 flex flex-col gap-2 no-print">
+        <button onclick="toggleFullScreen(true)" class="glossy-btn btn-cyan !text-[11px] !py-1.5">Open FullScreen</button>
+        <button onclick="toggleFullScreen(false)" class="glossy-btn btn-red !text-[11px] !py-1.5">Exit FullScreen</button>
+        <button onclick="openModal('promote_all')" class="glossy-btn btn-green !text-[11px] !py-1.5">ដំឡើងថ្នាក់សិស្សគ្រប់ថ្នាក់</button>
+        <button onclick="openModal('cloud')" class="glossy-btn btn-cyan !text-[11px] !py-1.5">កំណត់ Cloud សាលា</button>
+        <button onclick="exportJson()" class="glossy-btn btn-blue !text-[11px] !py-1.5">នាំចេញ (.json)</button>
+        <label class="glossy-btn btn-purple !text-[11px] !py-1.5 block">
+          នាំចូល (.json)
+          <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+        </label>
+        <button onclick="saveLocalCache()" class="glossy-btn btn-silver !text-[11px] !py-1.5">រក្សាទុក/Save</button>
+        <button onclick="exportExcel()" class="glossy-btn btn-lime !text-[11px] !py-1.5">នាំចេញ Excel</button>
+        <button onclick="clearOldCache()" class="glossy-btn btn-silver !text-[11px] !py-1.5 !text-rose-700">សម្អាតទិន្នន័យចាស់</button>
+        <button onclick="openModal('attendance')" class="glossy-btn btn-yellow !text-[11px] !py-1.5">វត្តមាន</button>
+
+        <!-- Auto-Sync Quick Stats Box -->
+        <div class="bg-[#0f172a] text-white rounded-xl p-3 mt-1 text-xs space-y-1.5 border border-slate-700">
+          <div class="text-yellow-300 font-bold text-center border-b border-slate-700 pb-1">ស្ថិតិរហ័ស (Auto-Sync)</div>
+          <div class="flex justify-between"><span>សិស្សសរុប:</span><strong id="stat-students" class="text-emerald-300">0</strong></div>
+          <div class="flex justify-between"><span>សិស្សស្រី:</span><strong id="stat-female" class="text-pink-300">0</strong></div>
+          <div class="flex justify-between"><span>គ្រូបង្រៀន:</span><strong id="stat-teachers" class="text-sky-300">8</strong></div>
+          <div class="flex justify-between"><span>ថ្នាក់រៀន:</span><strong id="stat-classes" class="text-amber-300">0 / 8 ថ្នាក់</strong></div>
+        </div>
+      </div>
+
+      <!-- Right Live Summary Table & Search -->
+      <div class="lg:col-span-10 bg-white rounded-2xl border-2 border-sky-300 shadow-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-moul text-base text-blue-900">តារាងបូកសរុបទិន្នន័យសិស្សទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)</h2>
+          <input id="quick-search" type="text" oninput="renderMainTable()" placeholder="ស្វែងរកឈ្មោះសិស្ស ឬថ្នាក់..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm w-full sm:w-64 no-print" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-sm">
+            <thead>
+              <tr class="bg-blue-900 text-white">
+                <th class="border border-slate-300 px-2 py-2 text-center">ល.រ</th>
+                <th class="border border-slate-300 px-3 py-2 text-left">កម្រិតថ្នាក់</th>
+                <th class="border border-slate-300 px-3 py-2 text-left">គ្រូបន្ទុកថ្នាក់</th>
+                <th class="border border-slate-300 px-2 py-2 text-center">សរុប</th>
+                <th class="border border-slate-300 px-2 py-2 text-center">ស្រី</th>
+                <th class="border border-slate-300 px-2 py-2 text-center">ប្រុស</th>
+                <th class="border border-slate-300 px-2 py-2 text-center">ស្ថានភាព Sync</th>
+                <th class="border border-slate-300 px-2 py-2 text-center no-print">សកម្មភាព</th>
+              </tr>
+            </thead>
+            <tbody id="main-summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Marquee Footer -->
+  <div class="marquee-wrap mt-4 no-print">
+    <div class="marquee-text">
+      រៀបរៀង និងរក្សាសិទ្ធិដោយលោកគ្រូ ជិន សារីម លេខទូរស័ព្ទ៖ ០៩៧ ៩៥២ ៩៦១២ បង្រៀននៅសាលាបឋមសិក្សា ធម្មមង្គល សូមអរគុណ!!!!!!!
+    </div>
+  </div>
+
+  <!-- Universal Modal -->
+  <div id="app-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl border-4 border-blue-800 shadow-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-blue-900 text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="modal-title" class="font-moul text-sm md:text-base">ព័ត៌មាន</h3>
+        <button onclick="closeModal()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">បិទ</button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto text-sm flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Auto-Sync Script (Zero Manual API Key Required) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const EMBEDDED_SCHOOL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAtgDN6HcnOxIe6X6WDrJkim-os5Zj-OgY",
+      authDomain: "thommamongkol-school27-b948d.firebaseapp.com",
+      projectId: "thommamongkol-school27-b948d",
+      storageBucket: "thommamongkol-school27-b948d.firebasestorage.app",
+      messagingSenderId: "715512358070",
+      appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
+    };
+
+    const CLASS_LABELS = {
+      k_mid: "ថ្នាក់មត្តេយ្យមធ្យម",
+      k_high: "ថ្នាក់មត្តេយ្យខ្ពស់",
+      g1: "ថ្នាក់ទី១",
+      g2: "ថ្នាក់ទី២",
+      g3: "ថ្នាក់ទី៣",
+      g4: "ថ្នាក់ទី៤",
+      g5: "ថ្នាក់ទី៥",
+      g6: "ថ្នាក់ទី៦"
+    };
+
+    const KH_MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+
+    window.emis45SyncedClasses = {};
+    try {
+      const cached = localStorage.getItem("emis45_cached_classes");
+      if (cached) window.emis45SyncedClasses = JSON.parse(cached);
+    } catch (_) {}
+
+    function isFemale(gender) {
+      const g = String(gender || "").trim().toLowerCase();
+      return g === "ស្រី" || g === "ស" || g === "f" || g === "female";
+    }
+
+    function getStudentAvg(s) {
+      const raw = s?.avg ?? s?.average ?? s?.sem1Avg ?? s?.sem2Avg ?? s?.scores?.avg ?? s?.scores?.sem1?.avg ?? null;
+      if (raw === null || raw === undefined || raw === "") return null;
+      const n = parseFloat(raw);
+      return isNaN(n) ? null : n;
+    }
+
+    window.updateDateLabels = function () {
+      const val = document.getElementById("date-picker").value;
+      if (!val) return;
+      const d = new Date(val + "T00:00:00");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = d.getFullYear();
+      document.getElementById("lbl-date").textContent = `ថ្ងៃ : ${dd}-${mm}-${yy}`;
+      document.getElementById("lbl-month").textContent = `ខែ : ${KH_MONTHS[d.getMonth()]}`;
+      document.getElementById("lbl-year").textContent = `ឆ្នាំ : ${yy} (${yy} ~ ${yy + 1})`;
+    };
+
+    window.shiftDate = function (days) {
+      const el = document.getElementById("date-picker");
+      const d = new Date((el.value || "2026-12-08") + "T00:00:00");
+      d.setDate(d.getDate() + days);
+      el.value = d.toISOString().slice(0, 10);
+      window.updateDateLabels();
+    };
+    window.shiftMonth = function (m) {
+      const el = document.getElementById("date-picker");
+      const d = new Date((el.value || "2026-12-08") + "T00:00:00");
+      d.setMonth(d.getMonth() + m);
+      el.value = d.toISOString().slice(0, 10);
+      window.updateDateLabels();
+    };
+    window.shiftYear = function (y) {
+      const el = document.getElementById("date-picker");
+      const d = new Date((el.value || "2026-12-08") + "T00:00:00");
+      d.setFullYear(d.getFullYear() + y);
+      el.value = d.toISOString().slice(0, 10);
+      window.updateDateLabels();
+    };
+
+    window.renderMainTable = function () {
+      const data = window.emis45SyncedClasses || {};
+      const q = (document.getElementById("quick-search")?.value || "").trim().toLowerCase();
+      let totalS = 0, totalF = 0, connected = 0;
+
+      const tbody = document.getElementById("main-summary-tbody");
+      tbody.innerHTML = Object.entries(CLASS_LABELS).map(([clsId, label], idx) => {
+        const clsObj = data[clsId] || {};
+        const students = Array.isArray(clsObj.students) ? clsObj.students : [];
+        const female = students.filter(s => isFemale(s.gender)).length;
+        const male = students.length - female;
+        const teacher = clsObj.teacherName || clsObj.teacher?.name || "មិនទាន់កំណត់";
+        const hasData = Object.keys(clsObj).length > 0;
+        if (hasData) connected++;
+        totalS += students.length;
+        totalF += female;
+
+        if (q && !label.toLowerCase().includes(q) && !teacher.toLowerCase().includes(q) && !students.some(s => String(s.name || s.fullName || "").toLowerCase().includes(q))) {
+          return "";
+        }
+
+        return `
+          <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-blue-50">
+            <td class="border border-slate-300 px-2 py-2 text-center font-bold">${idx + 1}</td>
+            <td class="border border-slate-300 px-3 py-2 font-bold text-blue-900">${label}</td>
+            <td class="border border-slate-300 px-3 py-2">${teacher}</td>
+            <td class="border border-slate-300 px-2 py-2 text-center font-bold">${students.length}</td>
+            <td class="border border-slate-300 px-2 py-2 text-center font-bold text-pink-600">${female}</td>
+            <td class="border border-slate-300 px-2 py-2 text-center font-bold text-sky-700">${male}</td>
+            <td class="border border-slate-300 px-2 py-2 text-center">
+              ${hasData ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">🟢 Sync រួច</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-bold">⚪ រង់ចាំ</span>'}
+            </td>
+            <td class="border border-slate-300 px-2 py-2 text-center no-print">
+              <button onclick="openClassModal('${clsId}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">មើលសិស្ស</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("stat-students").textContent = totalS;
+      document.getElementById("stat-female").textContent = totalF;
+      document.getElementById("stat-classes").textContent = `${connected} / 8 ថ្នាក់`;
+      document.getElementById("btn-student-count").textContent = totalS;
+    };
+
+    window.openClassModal = function (clsId) {
+      const label = CLASS_LABELS[clsId] || clsId;
+      const clsObj = (window.emis45SyncedClasses || {})[clsId] || {};
+      const students = Array.isArray(clsObj.students) ? clsObj.students : [];
+      document.getElementById("modal-title").textContent = `បញ្ជីសិស្ស — ${label} (សរុប ${students.length} នាក់)`;
+      const rows = students.map((s, i) => {
+        const avg = getStudentAvg(s);
+        return `
+          <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+            <td class="border border-slate-300 px-2 py-1.5 text-center">${i + 1}</td>
+            <td class="border border-slate-300 px-3 py-1.5 font-bold">${s.name || s.fullName || "-"}</td>
+            <td class="border border-slate-300 px-2 py-1.5 text-center">${s.gender || "-"}</td>
+            <td class="border border-slate-300 px-2 py-1.5 text-center">${s.dob || "-"}</td>
+            <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${avg !== null ? avg.toFixed(2) : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+      document.getElementById("modal-body").innerHTML = `
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="bg-blue-900 text-white">
+              <th class="border border-slate-300 px-2 py-2">ល.រ</th>
+              <th class="border border-slate-300 px-3 py-2 text-left">គោត្តនាម-នាម</th>
+              <th class="border border-slate-300 px-2 py-2">ភេទ</th>
+              <th class="border border-slate-300 px-2 py-2">ថ្ងៃខែឆ្នាំកំណើត</th>
+              <th class="border border-slate-300 px-2 py-2">មធ្យមភាគ</th>
+            </tr>
+          </thead>
+          <tbody>${rows || '<tr><td colspan="5" class="p-6 text-center text-slate-500">មិនទាន់មានទិន្នន័យសិស្សពី Link ទី២ ទេ</td></tr>'}</tbody>
+        </table>
+      `;
+      showModal();
+    };
+
+    window.openModal = function (type) {
+      const titles = {
+        principal: "ព័ត៌មាននាយិកាសាលា",
+        cloud: "ស្ថានភាព Cloud Auto-Sync (ភ្ជាប់ស្វ័យប្រវត្តិ)",
+        students: "បញ្ជីសិស្សសរុបទូទាំងសាលា",
+        teachers: "បញ្ជីគ្រូបន្ទុកថ្នាក់ទាំង ៨ ថ្នាក់",
+        classes: "ស្ថិតិថ្នាក់រៀនទាំង ៨ ថ្នាក់"
+      };
+      document.getElementById("modal-title").textContent = titles[type] || "ព័ត៌មានសរុប";
+      const data = window.emis45SyncedClasses || {};
+
+      if (type === "principal") {
+        document.getElementById("modal-body").innerHTML = `
+          <div class="space-y-2 text-base">
+            <p><strong>ឈ្មោះនាយិកា៖</strong> មែ ណារី</p>
+            <p><strong>អង្គភាព៖</strong> សាលាបឋមសិក្សា ធម្មមង្គល</p>
+            <p><strong>លេខកូដសាលា (EMIS)៖</strong> 03130406021</p>
+            <p><strong>ទីតាំង៖</strong> កម្រងសំណាប ស្រុកត្រាំកក់ ខេត្តតាកែវ</p>
+          </div>`;
+      } else if (type === "cloud") {
+        document.getElementById("modal-body").innerHTML = `
+          <div class="space-y-2 text-sm">
+            <p class="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold">
+              ✅ ប្រព័ន្ធបានបង្កប់ការភ្ជាប់ Firebase Project <code>thommamongkol-school27-b948d</code> ដោយស្វ័យប្រវត្តិរួចរាល់ — មិនបាច់វាយបញ្ចូល API Key ដោយដៃទេ។
+            </p>
+            <p><strong>ផ្លូវទិន្នន័យ (Firestore Path):</strong> <code>artifacts/moeys-emis-thommamongkol-school27/public/data/emis45_classes</code></p>
+            <p><strong>Offline Mode:</strong> បើកដំណើរការ (ទោះបិទឧបករណ៍ ឬដាច់អ៊ីនធឺណិត ពេលបើកវិញវានឹងភ្ជាប់អូតូ)។</p>
+          </div>`;
+      } else {
+        document.getElementById("modal-body").innerHTML = `<p class="text-slate-700">ទិន្នន័យត្រូវបានបូកសរុបដោយស្វ័យប្រវត្តិពី <strong>Link ទី២ (emis45_classes)</strong>។ សូមចុចលើប៊ូតុងថ្នាក់នីមួយៗ ឬប្រើប្រអប់ស្វែងរកដើម្បីមើលព័ត៌មានលម្អិត។</p>`;
+      }
+      showModal();
+    };
+
+    function showModal() {
+      const m = document.getElementById("app-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    window.closeModal = function () {
+      const m = document.getElementById("app-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    window.toggleFullScreen = function (enter) {
+      if (enter && !document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else if (!enter && document.fullscreenElement) document.exitFullscreen?.();
+    };
+
+    window.saveLocalCache = function () {
+      localStorage.setItem("emis45_cached_classes", JSON.stringify(window.emis45SyncedClasses || {}));
+      alert("បានរក្សាទុកទិន្នន័យក្នុងឧបករណ៍រួចរាល់!");
+    };
+
+    window.clearOldCache = function () {
+      if (confirm("តើអ្នកពិតជាចង់សម្អាតទិន្នន័យ Cache ចាស់ក្នុងឧបករណ៍នេះមែនទេ?")) {
+        localStorage.removeItem("emis45_cached_classes");
+        window.emis45SyncedClasses = {};
+        window.renderMainTable();
+      }
+    };
+
+    window.exportJson = function () {
+      const blob = new Blob([JSON.stringify(window.emis45SyncedClasses || {}, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "thommamongkol_school_backup.json";
+      a.click();
+    };
+
+    window.importJson = function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          window.emis45SyncedClasses = JSON.parse(reader.result);
+          localStorage.setItem("emis45_cached_classes", JSON.stringify(window.emis45SyncedClasses));
+          window.renderMainTable();
+          alert("នាំចូលទិន្នន័យ (.json) បានជោគជ័យ!");
+        } catch (_) {
+          alert("ឯកសារ .json មិនត្រឹមត្រូវទេ!");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.exportExcel = function () {
+      const rows = [];
+      Object.entries(CLASS_LABELS).forEach(([clsId, label]) => {
+        const students = Array.isArray((window.emis45SyncedClasses || {})[clsId]?.students)
+          ? window.emis45SyncedClasses[clsId].students
+          : [];
+        students.forEach((s, i) => {
+          const avg = getStudentAvg(s);
+          rows.push({
+            "ល.រ": i + 1,
+            "ថ្នាក់": label,
+            "គោត្តនាម-នាម": s.name || s.fullName || "-",
+            "ភេទ": s.gender || "-",
+            "ថ្ងៃខែឆ្នាំកំណើត": s.dob || "-",
+            "មធ្យមភាគ": avg !== null ? avg.toFixed(2) : "-"
+          });
+        });
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "សិស្សសរុប");
+      XLSX.writeFile(wb, "Thommamongkol_School_Report.xlsx");
+    };
+
+    window.forceRefresh = function () {
+      window.renderMainTable();
+      startPermanentCloudSync();
+    };
+
+    // Init UI
+    window.updateDateLabels();
+    window.renderMainTable();
+
+    // Permanent Firebase Auto-Sync
+    const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SCHOOL_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
+
+    async function startPermanentCloudSync() {
+      const badge = document.getElementById("auto-cloud-status");
+      try { await setPersistence(auth, browserLocalPersistence); } catch (_) {}
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          try { await signInAnonymously(auth); } catch (_) {
+            if (badge) badge.textContent = "🔴 ភ្ជាប់ Auth មិនបាន";
+          }
+          return;
+        }
+        const colRef = collection(db, "artifacts/moeys-emis-thommamongkol-school27/public/data/emis45_classes");
+        onSnapshot(colRef, (snapshot) => {
+          const fresh = {};
+          snapshot.forEach(docSnap => {
+            const parts = docSnap.id.split("_");
+            const clsId = parts.length > 1 ? parts.slice(1).join("_") : docSnap.id;
+            fresh[clsId] = docSnap.data() || {};
+          });
+          window.emis45SyncedClasses = fresh;
+          localStorage.setItem("emis45_cached_classes", JSON.stringify(fresh));
+          if (badge) {
+            badge.textContent = "🟢 បានតភ្ជាប់ Cloud ពិតប្រាកដ (Auto-Sync)";
+            badge.className = "px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-200 font-bold";
+          }
+          window.renderMainTable();
+        }, () => {
+          if (badge) badge.textContent = "🟠 កំពុងរង់ចាំអ៊ីនធឺណិត (Offline)";
+        });
+      });
+    }
+
+    startPermanentCloudSync();
+    window.addEventListener("online", startPermanentCloudSync);
+  </script>
+</body>
+</html>
