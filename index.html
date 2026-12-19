@@ -19707,5 +19707,341 @@
     }, 800);
   });
 </script>
+<!-- ផ្ទាំងមធ្យមភាគប្រចាំខែសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link 2) -->
+<div id="emis45-monthly-avg-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-emerald-700 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-emerald-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        📈 មធ្យមភាគប្រចាំខែសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)
+      </h3>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="mavg-month-select" onchange="renderMonthlyAvgModal()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-emerald-950 border border-emerald-300">
+          <option value="all">គ្រប់ខែ / ចុងក្រោយ</option>
+          <option value="វិច្ឆិកា">វិច្ឆិកា</option>
+          <option value="ធ្នូ">ធ្នូ</option>
+          <option value="មករា">មករា</option>
+          <option value="កុម្ភៈ">កុម្ភៈ</option>
+          <option value="មីនា">មីនា</option>
+          <option value="មេសា">មេសា</option>
+          <option value="ឧសភា">ឧសភា</option>
+          <option value="មិថុនា">មិថុនា</option>
+          <option value="កក្កដា">កក្កដា</option>
+          <option value="សីហា">សីហា</option>
+          <option value="កញ្ញា">កញ្ញា</option>
+          <option value="តុលា">តុលា</option>
+        </select>
+        <select id="mavg-class-select" onchange="renderMonthlyAvgModal()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-emerald-950 border border-emerald-300">
+          <option value="all">គ្រប់ថ្នាក់ទាំង ៨</option>
+          <option value="k_mid">មត្តេយ្យមធ្យម</option>
+          <option value="k_high">មត្តេយ្យខ្ពស់</option>
+          <option value="g1">ថ្នាក់ទី១</option>
+          <option value="g2">ថ្នាក់ទី២</option>
+          <option value="g3">ថ្នាក់ទី៣</option>
+          <option value="g4">ថ្នាក់ទី៤</option>
+          <option value="g5">ថ្នាក់ទី៥</option>
+          <option value="g6">ថ្នាក់ទី៦</option>
+        </select>
+        <button onclick="printMonthlyAvgReport()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+          🖨️ បោះពុម្ព (A4)
+        </button>
+        <button onclick="document.getElementById('emis45-monthly-avg-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+          ✕ បិទ
+        </button>
+      </div>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center">
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">មធ្យមភាគសាលារួម</p>
+          <p id="mavg-sum-avg" class="text-xl font-extrabold text-emerald-900">0.00</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">សិស្សមានពិន្ទុ</p>
+          <p id="mavg-sum-total" class="text-xl font-extrabold text-blue-900">0</p>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ជាប់ (≥ 5.00)</p>
+          <p id="mavg-sum-pass" class="text-xl font-extrabold text-indigo-700">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ធ្លាក់ (&lt; 5.00)</p>
+          <p id="mavg-sum-fail" class="text-xl font-extrabold text-rose-600">0</p>
+        </div>
+      </div>
+
+      <h4 class="font-bold text-xs sm:text-sm text-emerald-900 mb-1.5">១. សង្ខេបមធ្យមភាគតាមថ្នាក់</h4>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-emerald-800 text-white text-center">
+              <th class="border border-emerald-600 py-1.5 px-2">ថ្នាក់ទី</th>
+              <th class="border border-emerald-600 py-1.5 px-2">សិស្សសរុប</th>
+              <th class="border border-emerald-600 py-1.5 px-2">មានពិន្ទុ</th>
+              <th class="border border-emerald-600 py-1.5 px-2">ជាប់ (≥ 5.00)</th>
+              <th class="border border-emerald-600 py-1.5 px-2">ធ្លាក់ (&lt; 5.00)</th>
+              <th class="border border-emerald-600 py-1.5 px-2">មធ្យមភាគថ្នាក់</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-mavg-summary-tbody">
+            <tr>
+              <td colspan="6" class="border border-slate-300 py-4 text-center text-slate-500 font-bold">
+                មិនទាន់មានទិន្នន័យមធ្យមភាគពី Link ទី២ ទេ
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 class="font-bold text-xs sm:text-sm text-emerald-900 mb-1.5">២. បញ្ជីមធ្យមភាគសិស្សលម្អិត</h4>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-800 text-white text-center">
+              <th class="border border-slate-600 py-1.5 px-2 w-10">ល.រ</th>
+              <th class="border border-slate-600 py-1.5 px-2">គោត្តនាម និងនាម</th>
+              <th class="border border-slate-600 py-1.5 px-2 w-16">ភេទ</th>
+              <th class="border border-slate-600 py-1.5 px-2">ថ្នាក់ទី</th>
+              <th class="border border-slate-600 py-1.5 px-2">មធ្យមភាគ</th>
+              <th class="border border-slate-600 py-1.5 px-2">និទ្ទេស</th>
+              <th class="border border-slate-600 py-1.5 px-2">លទ្ធផល</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-mavg-detail-tbody">
+            <tr>
+              <td colspan="7" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                មិនទាន់មានទិន្នន័យសិស្សពី Link ទី២ ទេ
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const MAVG_CLASS_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+
+  function getMavgValue(s, monthKey) {
+    if (monthKey !== "all" && s.monthlyScores?.[monthKey]) {
+      const m = s.monthlyScores[monthKey];
+      const n = parseFloat(m.average ?? m.avg ?? m.score);
+      if (!isNaN(n)) return n;
+    }
+    if (monthKey !== "all" && s.scores?.[monthKey]) {
+      const sc = s.scores[monthKey];
+      const n = parseFloat(sc.average ?? sc.avg ?? sc.total);
+      if (!isNaN(n)) return n;
+    }
+    const raw = s.monthlyAvg ?? s.average ?? s.avg;
+    const n = raw !== undefined && raw !== null && raw !== "" ? parseFloat(raw) : NaN;
+    return isNaN(n) ? null : n;
+  }
+
+  function getMavgGrade(avg) {
+    if (avg === null || isNaN(avg)) return "-";
+    if (avg >= 8.5) return "A (ល្អប្រសើរ)";
+    if (avg >= 7.5) return "B (ល្អណាស់)";
+    if (avg >= 6.5) return "C (ល្អ)";
+    if (avg >= 5.0) return "D (មធ្យម)";
+    return "F (ខ្សោយ)";
+  }
+
+  window.renderMonthlyAvgModal = function () {
+    const sumTbody = document.getElementById("emis45-mavg-summary-tbody");
+    const detTbody = document.getElementById("emis45-mavg-detail-tbody");
+    const monthKey = document.getElementById("mavg-month-select")?.value || "all";
+    const classFilter = document.getElementById("mavg-class-select")?.value || "all";
+    if (!sumTbody || !detTbody) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    const detailList = [];
+    let allAvgs = [];
+    let totalPass = 0, totalFail = 0;
+
+    const sumRows = Object.keys(MAVG_CLASS_LABELS).map((clsId, idx) => {
+      if (classFilter !== "all" && classFilter !== clsId) return "";
+      const students = Array.isArray(synced[clsId]?.students) ? synced[clsId].students : [];
+      let classAvgs = [];
+      let pass = 0, fail = 0;
+
+      students.forEach(s => {
+        if (!s) return;
+        const avg = getMavgValue(s, monthKey);
+        if (avg !== null) {
+          classAvgs.push(avg);
+          allAvgs.push(avg);
+          if (avg >= 5.0) { pass++; totalPass++; }
+          else { fail++; totalFail++; }
+        }
+        detailList.push({
+          name: s.name || s.fullName || "-",
+          gender: s.gender || "-",
+          className: MAVG_CLASS_LABELS[clsId] || clsId,
+          avg,
+          grade: getMavgGrade(avg),
+          passed: avg !== null ? avg >= 5.0 : null
+        });
+      });
+
+      const clsAvgStr = classAvgs.length > 0
+        ? (classAvgs.reduce((a, b) => a + b, 0) / classAvgs.length).toFixed(2)
+        : "-";
+
+      return `
+        <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-emerald-50/40'} text-center">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-emerald-950">${MAVG_CLASS_LABELS[clsId]}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-blue-900">${students.length}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-slate-700">${classAvgs.length}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-emerald-700">${pass}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-rose-600">${fail}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-extrabold text-indigo-900">${clsAvgStr}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const schoolAvg = allAvgs.length > 0
+      ? (allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length).toFixed(2)
+      : "0.00";
+
+    document.getElementById("mavg-sum-avg").textContent = schoolAvg;
+    document.getElementById("mavg-sum-total").textContent = allAvgs.length;
+    document.getElementById("mavg-sum-pass").textContent = totalPass;
+    document.getElementById("mavg-sum-fail").textContent = totalFail;
+
+    sumTbody.innerHTML = sumRows || `<tr><td colspan="6" class="border border-slate-300 py-4 text-center text-slate-500 font-bold">មិនមានទិន្នន័យ</td></tr>`;
+
+    if (detailList.length === 0) {
+      detTbody.innerHTML = `<tr><td colspan="7" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">មិនទាន់មានទិន្នន័យសិស្សពី Link ទី២ ទេ</td></tr>`;
+    } else {
+      detTbody.innerHTML = detailList.map((s, i) => `
+        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'} text-center hover:bg-amber-50/60">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold">${i + 1}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-blue-950">${s.name}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold ${s.gender === 'ស្រី' ? 'text-rose-600' : 'text-emerald-700'}">${s.gender}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-slate-700">${s.className}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-extrabold ${s.avg !== null && s.avg < 5 ? 'text-rose-600' : 'text-emerald-700'}">${s.avg !== null ? s.avg.toFixed(2) : "-"}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-slate-800">${s.grade}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold">
+            ${s.passed === null
+              ? '<span class="text-slate-400">មិនទាន់មាន</span>'
+              : (s.passed
+                ? '<span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full text-xs">ជាប់</span>'
+                : '<span class="text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full text-xs">ធ្លាក់</span>')}
+          </td>
+        </tr>
+      `).join("");
+    }
+  };
+
+  window.openMonthlyAvgModal = function () {
+    const modal = document.getElementById("emis45-monthly-avg-modal");
+    if (!modal) return;
+    window.renderMonthlyAvgModal();
+    modal.classList.remove("hidden");
+  };
+
+  window.printMonthlyAvgReport = function () {
+    const sumContent = document.getElementById("emis45-mavg-summary-tbody")?.innerHTML || "";
+    const detContent = document.getElementById("emis45-mavg-detail-tbody")?.innerHTML || "";
+    const monthSel = document.getElementById("mavg-month-select")?.value || "all";
+    const monthLabel = monthSel === "all" ? "ទិន្នន័យចុងក្រោយ" : `ខែ${monthSel}`;
+    const classSel = document.getElementById("mavg-class-select")?.value || "all";
+    const classLabel = classSel === "all" ? "ទាំង ៨ ថ្នាក់" : (MAVG_CLASS_LABELS[classSel] || classSel);
+    const schoolAvg = document.getElementById("mavg-sum-avg")?.textContent || "0.00";
+    const total = document.getElementById("mavg-sum-total")?.textContent || "0";
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="km">
+      <head>
+        <meta charset="UTF-8">
+        <title>មធ្យមភាគប្រចាំខែសរុប - សាលាបឋមសិក្សា ធម្មមង្គល</title>
+        <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 portrait; margin: 12mm; }
+          body { font-family: 'Battambang', sans-serif; font-size: 10.5pt; color: #000; }
+          h2, h3 { font-family: 'Moul', cursive; margin: 4px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; }
+          th, td { border: 1px solid #000; padding: 5px; }
+          th { background: #d1fae5; }
+          .text-left { text-align: left; }
+          .text-center { text-align: center; }
+        </style>
+      </head>
+      <body>
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h3>ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+        <div style="margin-top:8px;">
+          <strong>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកត្រាំកក់</strong><br>
+          <strong>សាលាបឋមសិក្សា ធម្មមង្គល</strong>
+        </div>
+        <h2 style="margin-top:10px;">មធ្យមភាគប្រចាំខែសរុប (${monthLabel} - ${classLabel})</h2>
+        <p class="text-center">មធ្យមភាគសាលារួម៖ <strong>${schoolAvg}</strong> | សិស្សមានពិន្ទុ៖ <strong>${total}</strong> នាក់</p>
+        <strong>១. សង្ខេបមធ្យមភាគតាមថ្នាក់</strong>
+        <table>
+          <thead>
+            <tr>
+              <th>ថ្នាក់ទី</th>
+              <th>សិស្សសរុប</th>
+              <th>មានពិន្ទុ</th>
+              <th>ជាប់ (≥ 5.00)</th>
+              <th>ធ្លាក់ (&lt; 5.00)</th>
+              <th>មធ្យមភាគថ្នាក់</th>
+            </tr>
+          </thead>
+          <tbody>${sumContent}</tbody>
+        </table>
+        <strong>២. បញ្ជីមធ្យមភាគសិស្សលម្អិត</strong>
+        <table>
+          <thead>
+            <tr>
+              <th>ល.រ</th>
+              <th>គោត្តនាម និងនាម</th>
+              <th>ភេទ</th>
+              <th>ថ្នាក់ទី</th>
+              <th>មធ្យមភាគ</th>
+              <th>និទ្ទេស</th>
+              <th>លទ្ធផល</th>
+            </tr>
+          </thead>
+          <tbody>${detContent}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+  };
+
+  // ភ្ជាប់ប៊ូតុងដោយស្វ័យប្រវត្តិ (គាំទ្រគ្រប់ទម្រង់ដកឃ្លា)
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, a").forEach((el) => {
+        const txt = (el.textContent || "").replace(/\s+/g, "");
+        if (txt.includes("មធ្យមភាគ") && txt.includes("ខែ")) {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openMonthlyAvgModal();
+          }, true);
+        }
+      });
+    }, 800);
+  });
+</script>
 </body>
 </html>
