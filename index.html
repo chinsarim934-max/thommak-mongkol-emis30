@@ -14903,5 +14903,283 @@
     }, 800);
   });
 </script>
+  <!-- ផ្ទាំងរាប់ពិន្ទុឆ្នាំសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link 2) -->
+<div id="emis45-annual-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div class="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-cyan-700 flex flex-col overflow-hidden">
+    <!-- ក្បាលផ្ទាំង -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-cyan-900 text-white">
+      <h3 class="font-moul text-sm sm:text-base">
+        🏆 រាប់ពិន្ទុឆ្នាំសរុបទាំង ៨ ថ្នាក់ (Auto-Sync ពី Link ទី២)
+      </h3>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="annual-class-select" onchange="renderAnnualScoresTable()" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-cyan-950 border border-cyan-300">
+          <option value="all">គ្រប់ថ្នាក់ទាំង ៨</option>
+          <option value="k_mid">មត្តេយ្យមធ្យម</option>
+          <option value="k_high">មត្តេយ្យខ្ពស់</option>
+          <option value="g1">ថ្នាក់ទី១</option>
+          <option value="g2">ថ្នាក់ទី២</option>
+          <option value="g3">ថ្នាក់ទី៣</option>
+          <option value="g4">ថ្នាក់ទី៤</option>
+          <option value="g5">ថ្នាក់ទី៥</option>
+          <option value="g6">ថ្នាក់ទី៦</option>
+        </select>
+        <button onclick="printAnnualScoresReport()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+          🖨️ បោះពុម្ព (A4)
+        </button>
+        <button onclick="document.getElementById('emis45-annual-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
+          ✕ បិទ
+        </button>
+      </div>
+    </div>
+
+    <!-- តួផ្ទាំង -->
+    <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+      <!-- កាតសង្ខេបសរុប -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center">
+        <div class="bg-cyan-50 border border-cyan-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">សិស្សសរុប</p>
+          <p id="ann-sum-total" class="text-xl font-extrabold text-cyan-900">0</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ជាប់ / ឡើងថ្នាក់ (≥ 5.00)</p>
+          <p id="ann-sum-pass" class="text-xl font-extrabold text-emerald-700">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">ធ្លាក់ / ត្រួតថ្នាក់ (&lt; 5.00)</p>
+          <p id="ann-sum-fail" class="text-xl font-extrabold text-rose-600">0</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-2">
+          <p class="text-xs font-bold text-slate-600">មធ្យមភាគប្រចាំឆ្នាំរួម</p>
+          <p id="ann-sum-avg" class="text-xl font-extrabold text-amber-800">0.00</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-cyan-800 text-white text-center">
+              <th class="border border-cyan-600 py-1.5 px-2 w-10">ល.រ</th>
+              <th class="border border-cyan-600 py-1.5 px-2">គោត្តនាម និងនាម</th>
+              <th class="border border-cyan-600 py-1.5 px-2 w-16">ភេទ</th>
+              <th class="border border-cyan-600 py-1.5 px-2">ថ្នាក់ទី</th>
+              <th class="border border-cyan-600 py-1.5 px-2">ម.ឆមាសទី១</th>
+              <th class="border border-cyan-600 py-1.5 px-2">ម.ឆមាសទី២</th>
+              <th class="border border-cyan-600 py-1.5 px-2">មធ្យមភាគឆ្នាំ</th>
+              <th class="border border-cyan-600 py-1.5 px-2">និទ្ទេស</th>
+              <th class="border border-cyan-600 py-1.5 px-2">លទ្ធផល</th>
+            </tr>
+          </thead>
+          <tbody id="emis45-annual-tbody">
+            <tr>
+              <td colspan="9" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+                មិនទាន់មានទិន្នន័យពិន្ទុប្រចាំឆ្នាំពី Link ទី២ ទេ
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ANN_CLASS_LABELS = {
+    k_mid: "មត្តេយ្យមធ្យម",
+    k_high: "មត្តេយ្យខ្ពស់",
+    g1: "ថ្នាក់ទី១",
+    g2: "ថ្នាក់ទី២",
+    g3: "ថ្នាក់ទី៣",
+    g4: "ថ្នាក់ទី៤",
+    g5: "ថ្នាក់ទី៥",
+    g6: "ថ្នាក់ទី៦"
+  };
+
+  function getAnnualGrade(avg) {
+    if (avg === null || isNaN(avg)) return "-";
+    if (avg >= 8.5) return "A (ល្អប្រសើរ)";
+    if (avg >= 7.5) return "B (ល្អណាស់)";
+    if (avg >= 6.5) return "C (ល្អ)";
+    if (avg >= 5.0) return "D (មធ្យម)";
+    return "F (ខ្សោយ)";
+  }
+
+  function toNumOrNull(val) {
+    if (val === undefined || val === null || val === "") return null;
+    const n = parseFloat(val);
+    return isNaN(n) ? null : n;
+  }
+
+  function extractAnnualData(s) {
+    const sem1 = toNumOrNull(s.sem1Avg ?? s.semester1Avg ?? s.scores?.sem1?.avg ?? s.scores?.sem1?.average);
+    const sem2 = toNumOrNull(s.sem2Avg ?? s.semester2Avg ?? s.scores?.sem2?.avg ?? s.scores?.sem2?.average);
+    let annual = toNumOrNull(s.annualAvg ?? s.yearlyAvg ?? s.finalAvg ?? s.yearAvg ?? s.scores?.annual?.avg);
+
+    if (annual === null) {
+      if (sem1 !== null && sem2 !== null) annual = (sem1 + sem2) / 2;
+      else if (sem1 !== null) annual = sem1;
+      else if (sem2 !== null) annual = sem2;
+      else annual = toNumOrNull(s.average ?? s.avg);
+    }
+
+    return { sem1, sem2, annual };
+  }
+
+  window.renderAnnualScoresTable = function () {
+    const tbody = document.getElementById("emis45-annual-tbody");
+    const classFilter = document.getElementById("annual-class-select")?.value || "all";
+    if (!tbody) return;
+
+    const synced = window.emis45SyncedClasses || {};
+    const list = [];
+
+    Object.keys(ANN_CLASS_LABELS).forEach((clsId) => {
+      if (classFilter !== "all" && classFilter !== clsId) return;
+      const students = Array.isArray(synced[clsId]?.students) ? synced[clsId].students : [];
+      students.forEach((s) => {
+        if (!s) return;
+        const { sem1, sem2, annual } = extractAnnualData(s);
+        list.push({
+          name: s.name || s.fullName || "-",
+          gender: s.gender || "-",
+          className: ANN_CLASS_LABELS[clsId] || clsId,
+          sem1,
+          sem2,
+          annual,
+          grade: getAnnualGrade(annual),
+          passed: annual !== null ? annual >= 5.0 : null
+        });
+      });
+    });
+
+    const totalCount = list.length;
+    const scoredList = list.filter(s => s.annual !== null);
+    const passCount = scoredList.filter(s => s.annual >= 5.0).length;
+    const failCount = scoredList.filter(s => s.annual < 5.0).length;
+    const overallAvg = scoredList.length > 0
+      ? (scoredList.reduce((acc, s) => acc + s.annual, 0) / scoredList.length).toFixed(2)
+      : "0.00";
+
+    document.getElementById("ann-sum-total").textContent = totalCount;
+    document.getElementById("ann-sum-pass").textContent = passCount;
+    document.getElementById("ann-sum-fail").textContent = failCount;
+    document.getElementById("ann-sum-avg").textContent = overallAvg;
+
+    if (totalCount === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="9" class="border border-slate-300 py-6 text-center text-slate-500 font-bold">
+            មិនទាន់មានទិន្នន័យពិន្ទុប្រចាំឆ្នាំពី Link ទី២ ទេ
+          </td>
+        </tr>`;
+    } else {
+      tbody.innerHTML = list.map((s, i) => `
+        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-cyan-50/40'} text-center hover:bg-amber-50/60">
+          <td class="border border-slate-300 py-1.5 px-2 font-bold">${i + 1}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-left text-blue-950">${s.name}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold ${s.gender === 'ស្រី' ? 'text-rose-600' : 'text-emerald-700'}">${s.gender}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-slate-700">${s.className}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-indigo-800">${s.sem1 !== null ? s.sem1.toFixed(2) : "-"}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-indigo-800">${s.sem2 !== null ? s.sem2.toFixed(2) : "-"}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-extrabold ${s.annual !== null && s.annual < 5 ? 'text-rose-600' : 'text-emerald-700'}">${s.annual !== null ? s.annual.toFixed(2) : "-"}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold text-slate-800">${s.grade}</td>
+          <td class="border border-slate-300 py-1.5 px-2 font-bold">
+            ${s.passed === null
+              ? '<span class="text-slate-400">មិនទាន់មាន</span>'
+              : (s.passed
+                ? '<span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full text-xs">ឡើងថ្នាក់</span>'
+                : '<span class="text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full text-xs">ត្រួតថ្នាក់</span>')}
+          </td>
+        </tr>
+      `).join("");
+    }
+  };
+
+  window.openAnnualScoresModal = function () {
+    const modal = document.getElementById("emis45-annual-modal");
+    if (!modal) return;
+    window.renderAnnualScoresTable();
+    modal.classList.remove("hidden");
+  };
+
+  window.printAnnualScoresReport = function () {
+    const content = document.getElementById("emis45-annual-tbody")?.innerHTML || "";
+    const classSel = document.getElementById("annual-class-select")?.value || "all";
+    const classLabel = classSel === "all" ? "ទាំង ៨ ថ្នាក់" : (ANN_CLASS_LABELS[classSel] || classSel);
+    const total = document.getElementById("ann-sum-total")?.textContent || "0";
+    const pass = document.getElementById("ann-sum-pass")?.textContent || "0";
+    const fail = document.getElementById("ann-sum-fail")?.textContent || "0";
+    const avg = document.getElementById("ann-sum-avg")?.textContent || "0.00";
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="km">
+      <head>
+        <meta charset="UTF-8">
+        <title>រាប់ពិន្ទុឆ្នាំសរុប - សាលាបឋមសិក្សា ធម្មមង្គល</title>
+        <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+        <style>
+          @page { size: A4 landscape; margin: 10mm; }
+          body { font-family: 'Battambang', sans-serif; font-size: 10.5pt; color: #000; }
+          h2, h3 { font-family: 'Moul', cursive; margin: 4px 0; text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          th, td { border: 1px solid #000; padding: 5px; }
+          th { background: #cffafe; }
+          .text-left { text-align: left; }
+          .text-center { text-align: center; }
+        </style>
+      </head>
+      <body>
+        <h3>ព្រះរាជាណាចក្រកម្ពុជា</h3>
+        <h3>ជាតិ សាសនា ព្រះមហាក្សត្រ</h3>
+        <div style="margin-top:6px;">
+          <strong>ការិយាល័យអប់រំ យុវជន និងកីឡា ស្រុកត្រាំកក់</strong><br>
+          <strong>សាលាបឋមសិក្សា ធម្មមង្គល</strong>
+        </div>
+        <h2 style="margin-top:10px;">បញ្ជីរាប់ពិន្ទុប្រចាំឆ្នាំសរុប (${classLabel})</h2>
+        <p class="text-center">
+          សិស្សសរុប៖ <strong>${total}</strong> នាក់ |
+          ឡើងថ្នាក់៖ <strong>${pass}</strong> នាក់ |
+          ត្រួតថ្នាក់៖ <strong>${fail}</strong> នាក់ |
+          មធ្យមភាគរួម៖ <strong>${avg}</strong>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>ល.រ</th>
+              <th>គោត្តនាម និងនាម</th>
+              <th>ភេទ</th>
+              <th>ថ្នាក់ទី</th>
+              <th>ម.ឆមាសទី១</th>
+              <th>ម.ឆមាសទី២</th>
+              <th>មធ្យមភាគឆ្នាំ</th>
+              <th>និទ្ទេស</th>
+              <th>លទ្ធផល</th>
+            </tr>
+          </thead>
+          <tbody>${content}</tbody>
+        </table>
+      </body>
+      </html>
+    `);
+    win.document.close();
+    setTimeout(() => win.print(), 400);
+  };
+
+  // ភ្ជាប់ប៊ូតុង «រាប់ពិន្ទុឆ្នាំសរុប» ដោយស្វ័យប្រវត្តិ
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      document.querySelectorAll("button, a").forEach((el) => {
+        if (el.textContent && el.textContent.trim().includes("រាប់ពិន្ទុឆ្នាំសរុប")) {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.openAnnualScoresModal();
+          }, true);
+        }
+      });
+    }, 800);
+  });
+</script>
 </body>
 </html>
